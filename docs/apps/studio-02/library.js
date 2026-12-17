@@ -43,6 +43,8 @@ const studioLibrary=(()=>{
       return media.add(data,id)
     })
   }
+  const listWorks=()=>transact('readonly',entries=>entries.getAll())
+  const readWork=id=>transact('readonly',(_,media)=>media.get(id))
   function saveRecording(result,name,score){
     return save({kind:'audio',name,score,duration:result.duration},result.blob)
   }
@@ -177,7 +179,7 @@ const studioLibrary=(()=>{
       const info=song?entry.bpm+' BPM · '+entry.bars+' 小节':entry.duration.toFixed(1)+' 秒'+score
       element(details,'small','',date.format(entry.created)+' · '+info)
       const buttons=element(row,'div','workActions')
-      const fetchData=()=>transact('readonly',(_,media)=>media.get(entry.id))
+      const fetchData=()=>readWork(entry.id)
       function use(icon,label,fn){
         return action(buttons,icon,label,async event=>{
           const button=event.currentTarget
@@ -288,7 +290,7 @@ const studioLibrary=(()=>{
       }))
     }
     async function refreshList(){
-      const items=await transact('readonly',entries=>entries.getAll())
+      const items=await listWorks()
       if(!shelf.isConnected)return
       stop()
       list.replaceChildren()
@@ -313,5 +315,5 @@ const studioLibrary=(()=>{
     refreshList().catch(()=>{status.textContent='浏览器存储不可用，请从编曲台下载工程。'})
   }
   bind('myWorks',open)
-  return {saveRecording}
+  return {saveRecording,listWorks,readWork}
 })()

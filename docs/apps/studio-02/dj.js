@@ -507,6 +507,77 @@
     overlay.hidden=true;overlay.replaceChildren()
     for(const child of root.children)child.inert=false
   }
+  function savedTracks(box,put){
+    const panel=block(box,'djSaved','','details')
+    block(panel,'','我的作品 · 工程与录音','summary')
+    const note=block(panel,'djSmall','正在读取作品…')
+    note.setAttribute('role','status')
+    let busy=false
+    panel.ontoggle=async()=>{
+      if(!panel.open||panel.querySelector('input')||busy)return
+      busy=true
+      try{
+        const items=await studioLibrary.listWorks()
+        if(!box.isConnected)return
+        if(!items.length){note.textContent='在房间底栏保存工程，或完成一次 DJ 录音后再来。';return}
+        items.sort((a,b)=>b.created-a.created)
+        const search=block(panel,'','','input','crateSearch')
+        search.type='search'
+        search.placeholder='搜索作品名'
+        search.setAttribute('aria-label',search.placeholder)
+        const manual=items.some(item=>item.kind==='audio'&&!Number.isInteger(item.score))
+        const field=block(panel,'djBpmInput')
+        const label=block(field,'','现场录音原速 BPM','label')
+        const tempo=block(label,'','','input','crateTempo')
+        tempo.type='number';tempo.min=50;tempo.max=220;tempo.value=120;tempo.step=.1
+        if(!manual)field.remove()
+        const list=block(panel,'djCrate')
+        const hint=manual?'工程和合练自动带入速度。现场录音请先填写原速。':'工程和合练自动带入速度。'
+        note.textContent=hint
+        const date=new Intl.DateTimeFormat('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+        for(const item of items){
+          const song=item.kind==='project'
+          const bpm=song?item.bpm:Number.isInteger(item.score)?120:null
+          const pick=desk.button(list,'',async()=>{
+            if(busy)return
+            const speed=bpm??Number(tempo.value)
+            if(!bpm&&!(speed>=50&&speed<=220)){
+              note.textContent='请输入 50 到 220 之间的原速。'
+              tempo.focus()
+              return
+            }
+            busy=true
+            pick.disabled=true
+            note.textContent=song?'正在合成工程…':'正在读取录音…'
+            try{
+              const data=await studioLibrary.readWork(item.id)
+              if(!box.isConnected||!panel.open)return
+              const copy=song?readProject(data):null
+              const buffer=song?await renderBuffer(copy,copy.order,false):await mixer.ctx.decodeAudioData(await data.arrayBuffer())
+              if(!box.isConnected||!panel.open)return
+              const track=DjAudio.track(buffer,speed,item.name,'我的作品',song?2:3)
+              if(!track.peaks.some(x=>x>.0001)){note.textContent='这份作品没有声音，请检查混音。';return}
+              put(track)
+            }catch{note.textContent='无法载入，请重新打开曲库或选择其他作品。'}
+            finally{busy=false;pick.disabled=false;if(!panel.open)note.textContent=hint}
+          })
+          pick.innerHTML=svg(song?'piano':'disc-3')
+          const info=block(pick,'')
+          block(info,'',item.name,'b')
+          block(info,'',date.format(item.created)+' · '+(song?item.bars+' 小节':format(item.duration))+(bpm?' · '+bpm+' BPM':' · 手动原速'),'small')
+        }
+        search.oninput=()=>{
+          let found=0
+          for(const row of list.children){
+            row.hidden=!row.querySelector('b').textContent.toLowerCase().includes(search.value.trim().toLowerCase())
+            if(!row.hidden)found++
+          }
+          note.textContent=found?hint:'没有找到匹配的作品。'
+        }
+      }catch{note.textContent='无法读取作品，请检查浏览器的存储权限。'}
+      finally{busy=false}
+    }
+  }
   function library(i){
     const d=decks()[i]
     const box=popup('装入 '+labels[i]+' 盘')
@@ -534,6 +605,7 @@
       }catch{tip('工程中没有可播放的声音，或内存不足。')}
       finally{studio.disabled=false}
     },'','piano')
+    savedTracks(box,put)
     const file=block(box,'','','input','djFile');file.type='file';file.accept='audio/*';file.hidden=true
     const fields=block(box,'djBpmInput')
     const label=block(fields,'','原曲 BPM','label')

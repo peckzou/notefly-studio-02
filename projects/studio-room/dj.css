@@ -416,3 +416,15 @@
   #dj .mixFoot button{font-size:11px}
   #dj .mixFoot svg{display:none}
 }
+#dj .djSaved{background:#1d2026;border:1px solid #474c54;border-radius:10px;padding:0 12px;min-width:0}
+#dj .djSaved summary{cursor:pointer;padding:13px 0;color:#99e3d3;font-weight:700;font-size:14px}
+#dj .djSaved>*:not(summary){margin-bottom:10px}
+#dj #crateSearch{width:100%;height:38px;font-size:16px}
+#dj .djSaved label{font-size:13px}
+#dj .djCrate{display:grid;gap:6px;max-height:30dvh;overflow:auto}
+#dj .djCrate button[hidden]{display:none}
+#dj .djCrate button{gap:10px;padding:9px 10px}
+#dj .djCrate button div{display:grid;gap:4px;min-width:0}
+#dj .djCrate b{overflow-wrap:anywhere}
+#dj .djCrate small{font-size:11px;color:#c6cbd1}
+#dj .djCrate svg{color:#99e3d3;flex-shrink:0}
