@@ -428,3 +428,11 @@
 #dj .djCrate b{overflow-wrap:anywhere}
 #dj .djCrate small{font-size:11px;color:#c6cbd1}
 #dj .djCrate svg{color:#99e3d3;flex-shrink:0}
+#dj .djBox .tempoPad{min-height:124px;display:grid;justify-content:center;align-content:center;justify-items:center;gap:14px;border:1px solid #61c8bd;background:#193c3a;color:#91f6da;font:700 30px var(--mono);touch-action:manipulation;user-select:none}
+#dj .djBox .tempoPad:active{background:#34665d}
+#dj .tempoDots{display:flex;gap:8px}
+#dj .tempoDots i{width:12px;height:12px;border-radius:50%;background:#42625e}
+#dj .tempoDots i.lit{background:#94f8d8;box-shadow:0 0 9px #62d6ba77}
+#dj .tempoTools{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:7px}
+#dj .tempoTools input{min-width:0;width:100%;font-size:18px;text-align:center}
+#dj .tempoTools button{justify-content:center}

@@ -502,7 +502,9 @@
     button(top,'dismissDJ','',()=>$('resumeDJ')?close():dismiss(),'','x','关闭').focus({preventScroll:true})
     return box
   }
+  let endPreview
   function dismiss(){
+    endPreview?.()
     coach?.stopReview()
     overlay.hidden=true;overlay.replaceChildren()
     for(const child of root.children)child.inert=false
@@ -525,19 +527,19 @@
         search.type='search'
         search.placeholder='搜索作品名'
         search.setAttribute('aria-label',search.placeholder)
-        const manual=items.some(item=>item.kind==='audio'&&!Number.isInteger(item.score))
+        const manual=items.some(item=>item.kind==='audio'&&!Number.isInteger(item.score)&&!item.bpm)
         const field=block(panel,'djBpmInput')
         const label=block(field,'','现场录音原速 BPM','label')
         const tempo=block(label,'','','input','crateTempo')
         tempo.type='number';tempo.min=50;tempo.max=220;tempo.value=120;tempo.step=.1
         if(!manual)field.remove()
         const list=block(panel,'djCrate')
-        const hint=manual?'工程和合练自动带入速度。现场录音请先填写原速。':'工程和合练自动带入速度。'
+        const hint=manual?'未测速的现场录音可先填估值，装盘后点文件夹跟拍测速。':'已自动带入作品原速。'
         note.textContent=hint
         const date=new Intl.DateTimeFormat('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
         for(const item of items){
           const song=item.kind==='project'
-          const bpm=song?item.bpm:Number.isInteger(item.score)?120:null
+          const bpm=item.bpm??(Number.isInteger(item.score)?120:null)
           const pick=desk.button(list,'',async()=>{
             if(busy)return
             const speed=bpm??Number(tempo.value)
@@ -557,6 +559,7 @@
               if(!box.isConnected||!panel.open)return
               const track=DjAudio.track(buffer,speed,item.name,'我的作品',song?2:3)
               if(!track.peaks.some(x=>x>.0001)){note.textContent='这份作品没有声音，请检查混音。';return}
+              if(!song&&!Number.isInteger(item.score))track.workId=item.id
               put(track)
             }catch{note.textContent='无法载入，请重新打开曲库或选择其他作品。'}
             finally{busy=false;pick.disabled=false;if(!panel.open)note.textContent=hint}
@@ -578,9 +581,86 @@
       finally{busy=false}
     }
   }
+  function calibrate(i){
+    const d=decks()[i],track=d.track
+    const box=popup(labels[i]+' 盘 · 跟拍测速')
+    block(box,'djSmall',track.name+' · 当前原速 '+track.base+' BPM')
+    const pad=button(box,'tempoPad','TAP',beat,'tempoPad','','跟拍')
+    const dots=block(pad,'tempoDots')
+    for(let j=0;j<8;j++)block(dots,'','','i')
+    const hint=block(box,'djSmall','正在原速预听。跟着底鼓点 4 到 8 下，停两秒重新测。')
+    hint.setAttribute('role','status')
+    const controls=block(box,'tempoTools')
+    button(controls,'tempoHalf','÷ 2',()=>scale(.5))
+    const value=block(controls,'','','input','measuredTempo')
+    value.type='number';value.min=50;value.max=220;value.step=.1
+    value.value=track.base;value.setAttribute('aria-label','原速 BPM')
+    button(controls,'tempoDouble','× 2',()=>scale(2))
+    const apply=button(box,'applyTempo','应用原速',()=>{
+      const bpm=Number(value.value)
+      if(!(bpm>=50&&bpm<=220)){hint.textContent='原速范围为 50 至 220 BPM。';return}
+      const rate=d.rate
+      if(d.loop)d.setLoop(0)
+      d.track={...track,base:bpm}
+      d.bpm=bpm*rate
+      freeTracks[i]={...d.track}
+      dismiss();sync()
+      tip('已更新 '+labels[i]+' 盘拍网格 · '+bpm+' BPM')
+      if(track.workId)studioLibrary.rememberTempo(track.workId,bpm).catch(()=>{
+        if(root.open&&decks()[i]===d)tip('本次校准已应用，未能保存到作品。')
+      })
+    },'djResume')
+    block(box,'djSmall','点 ÷ 2 或 × 2 修正倍速。应用后保留当前播放速度，退出循环。'+(track.workId?'原速会保存到这份录音。':''))
+    let times=[]
+    function update(n){
+      value.value=Math.round(n*10)/10
+      apply.disabled=n<50||n>220
+      hint.textContent=apply.disabled?'超出 50–220 BPM，请修正倍速。':'原速 '+value.value+' BPM · 可继续跟拍或手动微调。'
+    }
+    function scale(k){if(+value.value>0)update(+value.value*k)}
+    value.oninput=()=>{apply.disabled=false}
+    function beat(){
+      const t=performance.now()
+      if(t-times.at(-1)>1800)times=[]
+      if(t-times.at(-1)<110)return
+      times.push(t)
+      times=times.slice(-8)
+      Array.from(dots.children).forEach((dot,j)=>dot.classList.toggle('lit',j<times.length))
+      if(times.length<4){
+        hint.textContent='再跟拍 '+(4-times.length)+' 下'
+        apply.disabled=true
+        return
+      }
+      const spans=times.slice(1).map((t,j)=>t-times[j]).sort((a,b)=>a-b)
+      const mid=spans[Math.floor(spans.length/2)]
+      const good=spans.filter(x=>Math.abs(x-mid)<mid*.18)
+      if(good.length<Math.ceil(spans.length*.65)){
+        hint.textContent='间隔不太稳定，试着跟稳底鼓。'
+        apply.disabled=true
+        return
+      }
+      update(60000*good.length/good.reduce((a,b)=>a+b,0))
+    }
+    stopReplay()
+    const before=mixer.pfl,ctx=mixer.ctx
+    const src=ctx.createBufferSource()
+    src.buffer=track.buffer;src.loop=true
+    const gain=ctx.createGain()
+    gain.gain.value=.65
+    src.connect(gain).connect(ctx.destination)
+    mixer.headphones(2)
+    src.start(0,d.position())
+    endPreview=()=>{
+      src.stop();src.disconnect();gain.disconnect()
+      mixer.headphones(before)
+      endPreview=null
+    }
+    pad.focus()
+  }
   function library(i){
     const d=decks()[i]
     const box=popup('装入 '+labels[i]+' 盘')
+    if(d.track.kind===3)button(box,'measureTempo','跟拍测速 · '+d.track.base+' BPM',()=>calibrate(i),'djResume','metronome')
     const grid=block(box,'djLib')
     const token=session
     function put(track,tempo){
@@ -632,7 +712,7 @@
         dismiss();sync();tip('已更新拍网格。')
       },'','metronome')
     }
-    block(box,'djSmall','换曲后进入自由打碟。本机音频需要手填原速，可转动唱盘后再打开这里设置第一拍。')
+    block(box,'djSmall','换曲后进入自由打碟。原速未知可先装盘，再点文件夹跟拍测速，可转动唱盘后再打开这里设置第一拍。')
   }
   function mode(useFree,mix=mixing){
     if(coach?.active)return tip('先停止合练或示范。')
@@ -810,7 +890,7 @@
   function close(){
     if(!root.open)return
     if(free&&mixer&&$('cross'))freeTracks=decks().map(d=>d.track)
-    dragEnd?.();coach?.dispose();coach=null;stopReplay();cancelAnimationFrame(frameId);session++
+    endPreview?.();dragEnd?.();coach?.dispose();coach=null;stopReplay();cancelAnimationFrame(frameId);session++
     if(mixer){finish();mixer.close()}
     root.close();root.replaceChildren();mixer=null;current=null
     if(['#dj','#dj-mix'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)
@@ -830,6 +910,7 @@
   })
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden||!mixer)return
+    if(endPreview)dismiss()
     stopAll()
   })
   window.addEventListener('pagehide',close)

@@ -96,6 +96,30 @@ try{
   await page.click('.djCrate button:visible')
   await page.waitForFunction(()=>$('trackName1').textContent==='晚风 Mix')
   assert.equal(await page.textContent('#trackName0'),'晚风 · 第一版')
+  await click('load1')
+  await click('measureTempo')
+  await page.evaluate(()=>{
+    const original=performance.now
+    let t=10000
+    try{
+      performance.now=()=>t
+      for(const gap of [0,500,500,1000,500,500,500,500]){
+        t+=gap
+        $('tempoPad').click()
+      }
+    }finally{performance.now=original}
+  })
+  assert.equal(await page.inputValue('#measuredTempo'),'120')
+  await click('tempoHalf')
+  assert.equal(await page.inputValue('#measuredTempo'),'60')
+  await click('tempoDouble')
+  await snap('calibrate')
+  await click('applyTempo')
+  assert.equal(await page.textContent('#bpmDJ1'),'120.0')
+  await click('load1')
+  await page.click('.djSaved summary')
+  await page.locator('.djCrate button').filter({hasText:'晚风 Mix'}).filter({hasText:'120 BPM'}).click()
+  await page.waitForSelector('.djBox',{state:'hidden'})
   await click('play1')
   await click('load0')
   await page.click('.djSaved summary')
