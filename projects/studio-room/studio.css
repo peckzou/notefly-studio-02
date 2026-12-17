@@ -794,3 +794,12 @@ dialog footer button:not(.primary){background:#343943}
  #shelf .workFilters button{flex:1;padding:5px}
  #shelf .workActions button{min-height:38px}
 }
+#shelf .workItem button.workSong{display:grid;place-items:center;gap:0;width:40px;height:45px;padding:3px;background:#4c3926;color:#ffd69e;border-radius:10px}
+#shelf .workItem button[aria-expanded=true],#shelf .previewPanel button[aria-pressed=true]{color:#94f4dd;background:#274139}
+#shelf .previewPanel{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#shelf .previewPanel small{color:#ddcbb4;padding:8px}
+#shelf .previewPanel audio{flex:1 1 285px;min-width:0}
+@media(max-width:560px){
+ #shelf .previewPanel audio{flex-basis:100%}
+ #shelf .previewPanel button{flex:1;min-height:38px}
+}

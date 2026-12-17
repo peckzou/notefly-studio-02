@@ -67,10 +67,13 @@ const studioLibrary=(()=>{
     modal('我的作品','<div id="shelf"></div>',[])
     const shelf=$('shelf')
     dialog.style.setProperty("--room-photo", "url("+JSON.stringify($("hall").querySelector("img").src)+")")
-    let sourceUrl,player,selected
+    let sourceUrl,player,selected,preview,resetButton
     function stop(){
       player?.pause()
-      player?.remove()
+      preview?.remove()
+      preview=null
+      resetButton?.()
+      resetButton=null
       if(sourceUrl)URL.revokeObjectURL(sourceUrl)
       player=null
       sourceUrl=null
@@ -135,7 +138,7 @@ const studioLibrary=(()=>{
         if(!row.hidden)matches++
         else{
           row.querySelector('.workConfirm')?.remove()
-          if(player&&row.contains(player))stop()
+          if(preview&&row.contains(preview))stop()
         }
       }
       for(const {key,label,button} of tabs){
@@ -166,8 +169,8 @@ const studioLibrary=(()=>{
       const song=entry.kind==='project'
       const row=element(list,'div','workItem')
       row.dataset.kind=entry.kind
-      const art=element(row,'i',song?'workSong':'workSet')
-      art.innerHTML=svg(song?'piano':'disc-3')
+      const art=element(row,'i','workSet')
+      if(!song)art.innerHTML=svg('disc-3')
       const details=element(row,'div','workDetails')
       element(details,'b','',entry.name)
       const score=Number.isInteger(entry.score)?' · '+entry.score+'/8':''
@@ -198,18 +201,55 @@ const studioLibrary=(()=>{
           dialog.close()
           djStudio.open(copy)
         })
-      }else{
-        use('play','回听',async blob=>{
-          const same=selected===entry.id
-          stop()
-          if(same)return
-          selected=entry.id
+      }
+      const label=song?'试听':'回听'
+      const listen=action(buttons,'play',label,async()=>{
+        const same=selected===entry.id
+        stop()
+        if(same)return
+        selected=entry.id
+        const panel=preview=element(row,'div','previewPanel')
+        panel.setAttribute('role','group')
+        panel.setAttribute('aria-label',entry.name+' · '+label)
+        const message=element(panel,'small','',song?'正在合成混音…':'正在加载录音…')
+        message.setAttribute('role','status')
+        listen.textContent='收起'
+        listen.setAttribute('aria-expanded','true')
+        resetButton=()=>{
+          listen.innerHTML=svg('play')+label
+          listen.setAttribute('aria-expanded','false')
+        }
+        const active=()=>preview===panel&&dialog.open&&row.isConnected&&!row.hidden
+        try{
+          const data=await fetchData()
+          if(!active())return
+          if(!data)throw Error()
+          const copy=song?readProject(data):null
+          const blob=song?await bounce(copy,copy.order,true):data
+          if(!active())return
+          message.remove()
           sourceUrl=URL.createObjectURL(blob)
-          player=element(row,'audio','workPlayer')
-          player.controls=true
-          player.src=sourceUrl
-          await player.play()
-        })
+          const audio=player=element(panel,'audio','workPlayer')
+          audio.controls=true
+          audio.src=sourceUrl
+          const loop=action(panel,'repeat','循环',()=>{
+            audio.loop=!audio.loop
+            loop.setAttribute('aria-pressed',String(audio.loop))
+          })
+          loop.setAttribute('aria-pressed','false')
+          if(song)action(panel,'download','混音 WAV',()=>download(blob,'-Mix.wav',entry.name))
+          try{await audio.play()}catch{
+            if(active())element(panel,'small','','请点播放器的播放键。')
+          }
+        }catch{
+          if(active())message.textContent='无法试听，请收起后重试。'
+        }
+      })
+      listen.setAttribute('aria-expanded','false')
+      if(song){
+        listen.classList.add('workSong')
+        listen.title='试听工程'
+        art.replaceWith(listen)
       }
       use('download',song?'工程':'WAV',data=>{
         if(song)download(new Blob([JSON.stringify(data)],{type:'application/json'}),'.studio.json',data.name)
