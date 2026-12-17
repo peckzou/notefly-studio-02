@@ -1,0 +1,116 @@
+/* A common set of colors, outlines and type for all four games. */
+@font-face{font-family:KuaiLe;src:url('./display.woff') format('woff');font-display:swap}
+:root {--ink:#232751;--heading:Nunito,KuaiLe,"PingFang SC","Microsoft YaHei",sans-serif;--cream:#fffdf4;--line:#ccdced;--blue-shadow:#2778c338;--soft-shadow:0 5px 0 #1663a22b,0 10px 20px #14559620}
+.windmill {transform-origin:115px 73px;animation:turn 18s linear infinite}
+@keyframes turn {to{transform:rotate(360deg)}}
+/* Hangar, settings, map and results */
+dialog::backdrop {background:#112c6685;backdrop-filter:blur(7px)}
+dialog {box-shadow:0 6px var(--ink),0 12px 0 #19386740,0 22px 65px #13235447}
+dialog[open] {animation:unfold .22s cubic-bezier(.25,.88,.35,1.21)}
+@keyframes unfold {from{opacity:.3;transform:translateY(12px) scale(.95)}}
+.sheet {background:linear-gradient(#e5f6ff,#fffdf4 114px);box-shadow:inset 0 5px white,inset 0 -6px #ffeabd}
+.close {border:2px solid;background:#fff;border-radius:50%;box-shadow:0 2px var(--ink)}
+.close:hover {background:#ffdbdf}
+dialog h2 {font-size:1.82em;letter-spacing:.02em;-webkit-text-stroke:.015em}
+dialog h2 svg {fill:#ffdc68}
+dialog .action {background:linear-gradient(white,#ecf5ff);box-shadow:inset 0 -4px #cbdff9,0 3px var(--ink)}
+dialog .action.primary {background:linear-gradient(#ffea73,#ffca2b);box-shadow:inset 0 3px #fff2a8,inset 0 -5px #ff9929,0 3px var(--ink)}
+dialog .action:hover {transform:translateY(-1px)}
+dialog :is(.action,.swap):active {transform:translateY(2px)}
+.island,.paint,.choices button,.clef-choices button,.range,.metrics {border-color:var(--line)}
+dialog button[aria-pressed=true]:is(.island,.paint,.choices button,.clef-choices button,.range) {border-color:var(--ink);background:#ffed98;box-shadow:inset 0 3px #fff8be,inset 0 -4px #ffcb5b,0 2px var(--ink)}
+.island .map-art {width:3.35em;height:3.35em;margin:-.35em -.1em;flex:none}
+.island:has(.map-art) {position:relative;padding-left:1.15em}
+.island:has(.map-art) b {position:absolute;width:1.12em;height:1.12em;font-size:16px;left:.4em;bottom:.5em;border-width:1.5px;box-shadow:0 1px}
+.crew-picker h2 {font-size:clamp(22px,4.3svh,34px)}
+.character b {font-size:1.1em}
+@media(max-height:535px){.crew-picker h2 {font-size:20px}}
+@media(max-width:380px){
+  .island:has(.map-art) {gap:6px;padding-right:.53em}
+  .island .map-art {width:2.6em}
+  .medal-row svg {width:1.46em}
+  .island span {font-size:14px}
+}
+.paint .paint-preview {display:flex;width:32%;margin:-.35em 0}
+.paint-preview .pilot-art {width:50%;margin:0}
+.paint-preview .pilot-art:last-child {transform:scaleX(-1)}
+.paint .paint-preview * {animation-play-state:paused}
+.grade {display:flex;align-items:center;justify-content:center;gap:.5em;margin-top:19px}
+.grade .medal-row {margin:0 0 12px;width:48%;gap:2%}
+.grade .medal-row svg {width:30%}
+.grade .medal-row svg:nth-child(2) {width:36%}
+.ear-modal .grade+.result-title {margin-block:.25em}
+@media(max-height:620px) {
+  .grade .portrait {display:none}
+  .grade {margin-top:0}
+  .grade .medal-row {width:36%;margin-bottom:0}
+}
+/* Sheet music and editor */
+.music-desk,.console {background:linear-gradient(#fffefb,#edf6ff);box-shadow:inset 0 6px white,inset 0 -7px #cce2ff,0 5px var(--ink),0 15px 0 #2266ae38,0 12px 40px #1262b238}
+.music-desk {padding:clamp(17px,2vw,31px)}
+.book-bar h2.song-heading {display:flex;align-items:center;justify-content:center;gap:.22em;flex:1;overflow:visible;min-width:0;font-size:clamp(23px,2.45vw,32px)}
+.song-heading button {flex:none;border-radius:50%;transition:scale .15s}
+.song-heading button:hover {scale:1.08;rotate:-3deg}
+.song-heading .portrait {width:2.45em;height:auto;margin:0}
+.song-heading span {min-width:0;text-overflow:ellipsis;overflow:hidden}
+.mini {background:linear-gradient(white,#eef6ff);box-shadow:inset 0 -4px #cfdef8,0 2px var(--ink)}
+.mini.yellow {background:linear-gradient(#fff089,#ffcf35);box-shadow:inset 0 -4px #ffae2b,0 2px var(--ink)}
+.mini.connected {background:linear-gradient(#b1fbd0,#6ae5ac);box-shadow:inset 0 -4px #3cca8c,0 2px var(--ink)}
+.lesson-actions {margin:clamp(14px,1.9svh,22px) 0}
+.lesson-actions button {background:linear-gradient(#f4fbff,#deedff);border-color:#abc9f0;box-shadow:0 2px #c9dcf5;color:#254b82;transition:transform .14s}
+.lesson-actions button:hover {transform:translateY(-1px)}
+.lesson-actions button:first-child svg {fill:#77caff}
+.lesson-actions .lucide-lightbulb {fill:#ffdc46}
+.lesson-actions button[aria-pressed=true] {box-shadow:0 2px #ffd870}
+.phrase-scroll,.source-page,.edit-text textarea {background:white;box-shadow:inset 0 0 0 2px #ccdcf6,inset 0 6px 0 #ecf4ff;outline-offset:3px}
+.phrase-scroll {padding-block:12px}
+.edit-text textarea,.source-page {border-color:#d1e1f8}
+.lesson-state {font-weight:900}
+.lesson-state b {font-weight:800}
+.lesson-state.note-ok b {color:#087952;animation:pop .25s ease}
+.lesson-state.note-retry b {color:#b43247}
+.manual {box-shadow:inset 0 10px 10px #07062155}
+.manual .ivory {position:relative;background:linear-gradient(#e9f2ff,#fff 18%,#fff 82%,#f5faff);box-shadow:inset 0 -8px #c9d9ed,inset 0 -10px #e5eefb}
+.manual .ebony {position:absolute;background:linear-gradient(90deg,#1a1c3a,#414768 11%,#373960 89%,#202344);box-shadow:inset 0 -7px #0e1233,inset 0 -10px #555a81,0 4px 0 #272a4933}
+.manual button.guided {background:linear-gradient(#ffdc51,#fff58d);box-shadow:inset 0 -7px #ffaa26}
+.manual button.pressed,.manual button:active {background:linear-gradient(#35dcab,#91fdcb);box-shadow:inset 0 -4px #1cb97f}
+.manual .ivory::after {content:'';position:absolute;bottom:4.5px;left:15%;width:70%;height:4px;background:var(--stripe);border-radius:50px}
+.ivory[data-letter=C]{--stripe:#ff6f87}
+.ivory[data-letter=D]{--stripe:#ff9645}
+.ivory[data-letter=E]{--stripe:#ffca33}
+.ivory[data-letter=F]{--stripe:#38ce88}
+.ivory[data-letter=G]{--stripe:#25b8e0}
+.ivory[data-letter=A]{--stripe:#5782ee}
+.ivory[data-letter=B]{--stripe:#9c77ec}
+.page-turn button {background:#e6f3ff;border:1.5px solid #a2c6ee}
+.page-turn button:disabled {opacity:.38}
+.edit-options select {border:2px solid #96b5e3;border-radius:12px}
+.caution {border:1px solid #ffe18b}
+@media(max-width:850px){
+  .book-bar h2.song-heading {font-size:clamp(18px,3vw,22px)}
+  .music-desk {padding:15px}
+  .manual .ivory::after {height:3px}
+}
+@media(max-width:580px) {
+  .book-bar h2.song-heading {flex-basis:100%;font-size:21px}
+  .music-desk {padding:12px 10px 18px}
+  .lesson-actions {margin-block:14px}
+  .lesson-actions button {padding:6px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:620px) {
+  .music-desk {padding:9px 13px 12px}
+  .lesson-actions {margin:7px 0}
+  .phrase-scroll {padding-block:3px}
+  .book-bar h2.song-heading {font-size:16px}
+}
+/* Reading race */
+.sky {background:radial-gradient(ellipse at 49% 87%,#b5faff,transparent 62%),linear-gradient(#3b9dfa,#95eaff)}
+.clouds {opacity:.87}
+.reading .console {background-image:radial-gradient(#90bcfa44 1.25px,transparent 1.5px),linear-gradient(white,#f0f7ff);background-size:23px 23px,100% 100%;box-shadow:inset 0 5px #fff,0 -7px 0 #26559828}
+.flyer:hover .nametag {background:#fff4ab}
+.reading .key:not(.piano .key) {background:linear-gradient(#ffffff30,transparent 60%),var(--top)}
+.scores span,.guide {color:#59688e}
+.guide kbd {border-color:#afc4e1;background:white;box-shadow:0 2px #b9cee9}
+.status .control:not(:active) {box-shadow:inset 0 -3px #d6e6ff,0 2px var(--ink)}
+.hint[aria-pressed=true] {background:#ffe78c}
+.scores i {background:#d8e6fd}

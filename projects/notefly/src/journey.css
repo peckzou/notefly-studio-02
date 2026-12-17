@@ -1,0 +1,101 @@
+.adventure.journey {grid-template-rows:var(--head) auto;min-height:100svh;overflow:visible;height:auto;align-content:start;--sky-lo:#d3fff2}
+.journey .world {position:fixed;inset:0}
+.journey .import {padding-inline:1.1em;background:#ffde4d}
+.music-desk {width:min(91vw,1150px);margin:2.6svh auto 6svh;background:#fffdf2;border:3px solid var(--ink);border-radius:32px;box-shadow:0 6px var(--ink),0 16px #1a609337,inset 0 6px white;padding:clamp(18px,2.4vw,36px);min-width:0}
+.book-bar,.mini,.lesson-state,.page-turn,.edit-options,.lesson-actions,.lesson-actions button,.book-footer,.device-info,.reading-files {display:flex;align-items:center;gap:10px;justify-content:center}
+.book-bar,.lesson-state,.book-footer,.edit-options {justify-content:space-between}
+.book-bar h2 {display:block;font-size:clamp(18px,2vw,28px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini {height:43px;border:2px solid;border-radius:44px;padding:0 18px;box-shadow:0 3px var(--ink);background:white;white-space:nowrap;font-size:15px;gap:6px}
+.mini svg {width:19px;stroke-width:2.5}
+.mini.yellow {background:#ffdc45}
+.mini.connected {background:#86efb6}
+.mini:hover {transform:translateY(-1px)}
+.mini:active {box-shadow:none;transform:translateY(2px)}
+.mini:disabled,.page-turn button:disabled {opacity:.52;cursor:default}
+.device-info {font-size:14px;margin-top:16px;color:#1f6293}
+.device-info.warning {color:#bf4343}
+.lesson-actions {margin:clamp(14px,2.3svh,26px) 0;flex-wrap:wrap;gap:12px}
+.lesson-actions button {gap:6px;border-radius:22px;font-size:14px;line-height:1.4;background:#e4f2ff;color:#28466f;padding:8px 16px;border:1.5px solid #a9cbec}
+.lesson-actions button:hover,.lesson-actions button[aria-pressed=true] {background:#ffec9e;border-color:#ffb752;color:#54361a}
+.lesson-actions svg {height:18px;width:18px;stroke-width:2.6}
+.phrase-scroll,.piano-scroll {position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#b8cfdc transparent;overscroll-behavior-x:contain}
+.phrase-scroll {background:white;border-radius:20px;box-shadow:inset 0 0 0 2px #e3decd;padding:14px 12px}
+.music-strip {display:block;height:clamp(166px,25svh,315px);max-width:100%;margin:auto}
+.lesson-state {margin:2.4svh auto;font-size:clamp(14px,1.28vw,18px)}
+.lesson-state span {display:flex;gap:5px;align-items:center;flex-shrink:0}
+.lesson-state b {text-align:center}
+.lesson-state svg {width:1.65em}
+.manual {height:clamp(105px,19svh,198px);display:flex;position:relative;border:3px solid var(--ink);border-radius:13px;background:var(--ink);gap:2px;padding:0 0 3px}
+.manual button {font-size:clamp(12px,1.4vw,18px);font-weight:1000;display:flex;align-items:flex-end;justify-content:center;border-radius:0 0 9px 9px;touch-action:manipulation}
+.ivory {flex:1;min-width:0;white-space:nowrap;background:white;box-shadow:inset 0 -8px #d7e1ee;padding-bottom:13px}
+.ivory:first-child {border-top-left-radius:10px}
+.ivory:last-of-type {border-top-right-radius:10px}
+.ebony {position:absolute;transform:translateX(-50%);height:58%;background:linear-gradient(90deg,#212139,#44455e 15%,#393d59 85%,#22223c);color:white;box-shadow:inset 0 -7px #11122d,0 3px #29294944;border:2px solid var(--ink);padding-bottom:9px;font-size:clamp(10px,.94vw,14px)!important}
+.manual .guided {background:#ffe173;box-shadow:inset 0 -7px #fcaf42;color:#252444}
+.manual .pressed,.manual button:active {background:#79efb1;box-shadow:inset 0 -3px #24b876;color:#252444}
+.book-footer {margin-top:17px;font-size:14px;color:#69697e;flex-wrap:wrap}
+.book-footer button {color:#2c64bb}
+.book-win {width:144px;margin:0 auto 10px}
+.sheet-popup .island svg {margin-left:auto}
+.sheet-popup .page-view {width:100%;cursor:zoom-in}
+.sheet-popup .page-view:active {width:180%}
+.reading-files {min-height:320px}
+.page-turn {margin:20px 0}
+.page-turn button {padding:6px;background:#eee9d7;border-radius:50%}
+.page-turn svg {width:18px;height:18px}
+.edit-grid {display:flex;gap:24px;justify-content:center;align-items:stretch}
+.source-page {width:52%;max-height:62svh;overflow:auto;border-radius:15px;border:2px solid #e8dfca;background:white}
+.source-page img {width:100%;display:block}
+.edit-text {flex:1;min-width:0;font-size:16px}
+.edit-text small,.caution,.edit-warning {display:block;font-size:14px;font-weight:700;line-height:1.7;color:#65637a}
+.edit-text textarea {display:block;margin:10px 0;min-height:150px;width:100%;padding:15px;resize:vertical;font:600 16px/1.7 monospace;color:inherit;border:2px solid #aaa5bd;border-radius:15px;background:white}
+.caution {background:#fff1c7;padding:9px 12px;margin:12px 0;border-radius:12px;color:#774523}
+.edit-options {margin:14px 0}
+.edit-options select {border-radius:10px;color:inherit;font:inherit;padding:6px;border:1px solid;background:white}
+.edit-warning {color:#bb3434}
+@media (max-width:850px){
+  .music-desk {width:95vw;border-radius:22px;padding:17px;margin-top:2.5svh}
+  .midi {font-size:13px;padding-inline:10px}
+  .mini {height:38px;padding-inline:12px}
+  .edit-grid {display:block}
+  .source-page {width:100%;margin:0 auto 16px;max-height:32svh}
+  .edit-text textarea {min-height:90px}
+  .lesson-actions {gap:7px}
+  .lesson-actions button {padding:7px 11px}
+}
+@media(max-width:580px){
+  .music-desk {padding:14px 10px;border-width:2.5px}
+  .book-bar {flex-wrap:wrap;gap:10px}
+  .book-bar h2 {order:-1;width:100%;text-align:center;font-size:18px}
+  .mini {height:34px;font-size:12px;gap:4px;padding-inline:10px}
+  .mini svg {width:15px}
+  .lesson-actions {gap:5px}
+  .lesson-actions button {font-size:12px;padding:6px 7px;gap:3px}
+  .lesson-actions svg {width:15px;height:15px}
+  .lesson-state {font-size:12px;gap:3px}
+  .lesson-state b {max-width:65%}
+  .device-info,.book-footer {font-size:12px}
+  .book-footer {gap:5px}
+  .music-strip {height:clamp(152px,22svh,212px)}
+  .phrase-scroll {padding:9px 4px}
+  .edit-text small,.caution,.edit-warning {font-size:12px}
+}
+@media (orientation:landscape) and (max-height:620px){
+  .journey .import {height:var(--button)}
+  .journey .import svg {width:1.2em}
+  .music-desk {margin:8px auto 14px;padding:10px 15px;border-radius:18px}
+  .mini {font-size:12px;height:29px;padding-inline:8px}
+  .mini svg {width:14px}
+  .book-bar h2 {font-size:16px}
+  .lesson-actions {margin:8px 0}
+  .lesson-actions button {padding:3px 7px;font-size:11px}
+  .lesson-actions svg {width:14px}
+  .music-strip {height:24svh}
+  .phrase-scroll {padding:3px}
+  .manual {height:24svh}
+  .lesson-state,.book-footer {font-size:12px;margin-block:6px}
+  .book-footer {margin-bottom:0}
+}
+.journey .float-note {display:none}
+.journey .world {position:absolute}
+.music-desk {margin-bottom:3svh}

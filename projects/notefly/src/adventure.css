@@ -1,0 +1,24 @@
+.home-button img {width:1.7em}
+.pilot-art {width:100%;height:auto;display:block;overflow:visible}
+.pilot-head {transform-box:fill-box;transform-origin:50% 95%}
+.peepers {transform-origin:238px 165px;animation:blink 5.7s infinite}
+.rotor {transform-origin:405px 317px;animation:rotor .24s linear infinite}
+@keyframes blink {0%,44%,47%,100% {transform:scaleY(1)}46% {transform:scaleY(.06)}}
+@keyframes rotor {0%,100% {transform:scaleY(.93)}50% {transform:scaleY(.52)}}
+.resting .sky-stage *,.resting .answer-area * {animation-play-state:paused!important}
+.ear-modal h3 small,.paint small {display:flex;align-items:center;gap:5px}
+.island,.paint {width:100%;border:2px solid #dedacf;border-radius:16px;background:#fff;display:flex;align-items:center;gap:12px;padding:11px 14px;margin-bottom:9px;text-align:left}
+.island b {font:400 24px Lilita;width:39px;height:39px;display:grid;place-items:center;border-radius:13px;border:2px solid;box-shadow:inset 0 -4px #0001}
+.island:hover,.paint:hover {border-color:var(--ink)}
+.island span,.paint {font-size:16px;font-weight:900}
+.medal-row {display:flex;align-items:center;gap:2px;margin-left:auto;justify-content:center}
+.medal-row svg {width:25px}
+.empty-star {filter:grayscale(1);opacity:.26}
+.grade .medal-row {margin:8px auto 16px;gap:8px}
+.grade .medal-row svg {width:52px;transform:rotate(-12deg)}
+.grade .medal-row svg:nth-child(2){width:68px;transform:translateY(-10%)}
+.grade .medal-row svg:last-child {transform:rotate(12deg)}
+.paint :is(small,svg) {margin-left:auto}
+.log-row.picked {background:#ffefab;border-radius:10px}
+.log-row:disabled,.paint:disabled {cursor:default}
+.ear-modal .summary {font-weight:900;font-size:16px}

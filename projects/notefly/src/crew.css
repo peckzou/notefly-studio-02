@@ -1,0 +1,79 @@
+/* Pilot rig */
+.waving {transform-origin:142px 204px;animation:arm-wave 2.5s ease-in-out infinite}
+.waving.far-arm {transform-origin:303px 207px;animation-delay:-1s;animation-direction:reverse}
+.bubble-float {transform-box:fill-box;transform-origin:center;animation:bobble 3.8s ease-out infinite}
+.bubble-float.second {animation-delay:-1.64s}
+.cloud-ear {transform-origin:160px 116px;animation:flop 3s ease-in-out infinite}
+.cloud-ear.far-ear {transform-origin:289px 106px;animation-delay:-1.45s}
+.ears,.sprout,.crest,.spines,.tuft,.pin-shine,.whiskers {transform-box:fill-box;transform-origin:50% 100%;animation:twitch 4.1s infinite ease-in-out}
+.sprout,.crest {animation:flop 2.8s ease infinite alternate}
+.spines {animation-delay:-1.5s}
+.corgi .ears {animation-delay:-.75s}
+.pin-shine {transform-origin:center;animation:twist 4s infinite ease}
+.whiskers {animation-duration:2.6s}
+.song :is(.waving,.cloud-ear,.sprout,.crest,.pin-shine),.joy :is(.waving,.cloud-ear,.sprout,.crest,.pin-shine){animation-duration:.68s}
+@keyframes twitch{0%,65%,79%,94%{transform:rotate(0) scaleY(1)}71%,85%{transform:rotate(-3deg) scaleY(.88)}}
+@keyframes flop{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-10deg)}}
+@keyframes twist{50%{transform:rotate(15deg) scale(1.04)}}
+@keyframes arm-wave{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(13deg)}}
+@keyframes bobble{0%{opacity:0;transform:translateY(31px) scale(.42)}38%,70%{opacity:1}100%{opacity:0;transform:translateY(-43px) scale(1.09)}}
+
+.book-bar .portrait {display:inline-block;vertical-align:middle;width:2.65em;margin-right:.33em}
+
+/* The hangar */
+dialog.crew-picker {width:min(94vw, 628px);border-radius:32px;--gap:clamp(12px,2.15svh,22px)}
+.crew-frame {padding:var(--gap) clamp(15px,4vw,26px) calc(var(--gap) + 5px);border:3px solid;border-radius:inherit;display:flex;flex-direction:column;gap:var(--gap);max-height:94svh;background:linear-gradient(#e0f6ff,#fffcef 38%,#fffbf1);box-shadow:inset 0 5px white,inset 0 -6px #ffe5ad;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.crew-picker h2 {margin:0;justify-content:center;gap:.48em;font-size:clamp(20px,3.4svh,29px);font-weight:900;letter-spacing:.05em;-webkit-text-stroke:.02em}
+.crew-picker h2:before,.crew-picker h2:after{content:'';width:.6em;aspect-ratio:1;background:#ffbf16;clip-path:polygon(50% 0%,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
+.crew-picker .close {top:12px;right:13px}
+.seat-row {display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,18px)}
+.seat {display:flex;align-items:center;justify-content:center;gap:5%;width:42%;border:2.5px dashed #98abcb;background:#f8fcff;border-radius:25px;position:relative;font-size:clamp(14px,2.05svh,19px);font-weight:900;padding:.36em;white-space:nowrap;line-height:1.25}
+.seat .pilot-art {width:min(42%,10svh)}
+.seat-1 {order:2;flex-direction:row-reverse}
+.seat-1 .pilot-art {transform:scaleX(-1)}
+.seat[aria-pressed=true]{background:linear-gradient(#fff39e,#ffd646);border:2.5px solid;box-shadow:inset 0 4px #fffdbe,inset 0 -5px #ffad27,0 3px var(--ink)}
+.seat-1[aria-pressed=true]{background:linear-gradient(#efe4ff,#c2a3ff);box-shadow:inset 0 4px #fff,inset 0 -5px #ab83ff,0 3px var(--ink)}
+.swap {flex:none;width:44px;height:44px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:50%;background:white;box-shadow:0 2px var(--ink)}
+.swap:hover {background:#ffe672}
+.swap svg {stroke-width:2.7;width:55%}
+.roster {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.65svh,14px) 2.45%;padding:5px 1px}
+.character {position:relative;border-radius:22px;display:flex;flex-direction:column;align-items:center;padding:6% 0;gap:4px;font-size:clamp(14px,2.15svh,19px);font-weight:900;line-height:1.35;border:2.5px solid #302d5529;box-shadow:inset 0 3px #fffa,inset 0 -4px #0001;background-image:radial-gradient(ellipse at bottom,#fffa,transparent 87%);transition:transform .15s}
+.character b {font-weight:900}
+.character .portrait {width:min(96%,16svh);transition:transform .18s}
+.character[aria-pressed=true] {border-color:var(--ink);box-shadow:inset 0 0 0 4px #ffdc39,0 3px var(--ink)}
+.character[aria-pressed=true] .portrait {animation:pop .3s ease-out}
+.character > span {display:grid;place-items:center;color:var(--ink);width:1.64em;aspect-ratio:1;position:absolute;top:-.34em;right:-.23em;background:#ffdb34;border:2px solid;border-radius:50%}
+.character > span svg {width:75%;height:75%;stroke-width:4}
+@media(hover:hover) {
+  .character:hover,.seat:hover {border-color:var(--ink)}
+  .character:hover .portrait {transform:scale(1.08) rotate(-5deg)}
+}
+.crew-actions {display:flex;gap:4%}
+.crew-picker .crew-actions .action {margin:0;font-size:clamp(15px,2.3svh,20px);padding:.7em .3em}
+.crew-actions .action:not(.primary){width:72%}
+.crew-actions .action svg {width:1.35em;height:1.35em;stroke-width:2.6}
+@media(max-width:560px){
+  dialog.crew-picker {border-radius:25px;--gap:clamp(11px,2.4svh,16px)}
+  .crew-frame {padding-inline:3.4vw}
+  .crew-picker .close {top:10px;right:9px;width:31px;height:31px}
+  .seat,.seat-1 {flex-direction:column;font-size:clamp(13px,3.4vw,17px);gap:2px;border-radius:19px;padding:.45em}
+  .seat .pilot-art {width:min(58%,11.2svh)}
+  .swap {height:37px;width:37px}
+  .roster {row-gap:10px}
+  .character {font-size:clamp(12px,3.4vw,16px);padding:10% 0 8%;border-radius:15px;gap:2px;border-width:2px}
+  .character[aria-pressed=true] {box-shadow:inset 0 0 0 2px #ffdc39,0 2px var(--ink)}
+  .crew-actions .action {font-size:clamp(13px,3.75vw,17px);gap:5px}
+}
+@media(orientation:landscape) and (max-height:535px){
+  dialog.crew-picker {--gap:8px;width:min(95vw,680px)}
+  .crew-frame {display:grid;grid-template-columns:27% 1fr;align-items:center;column-gap:16px;padding:10px 20px 15px}
+  .crew-picker h2 {grid-column:1/-1;font-size:18px}
+  .seat-row {flex-direction:column;gap:6px}
+  .seat,.seat-1 {width:100%;font-size:12px;flex-direction:row;border-radius:15px}
+  .swap {width:30px;height:30px;rotate:90deg}
+  .character {padding:2% 0 4%;font-size:12px;border-radius:15px;gap:0}
+  .roster {padding:0}
+  .character .portrait {width:min(88%,20svh)}
+  .crew-actions {grid-column:1/-1}
+  .crew-actions .action {padding:.38em;font-size:14px}
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101216">
+<title>Studio 02 · Club House</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="flow.css">
+<link rel="stylesheet" href="learn.css">
+<link rel="stylesheet" href="dj.css">
+</head>
+<body>
+<main id="lounge" aria-label="Club House 音乐工作室">
+  <div id="walkWorld">
+    <div id="hall">
+      <img src="hall.png" width="1586" height="992" draggable="false" alt="音乐工作室全景，左侧三角钢琴和楼梯，中央人声棚，右侧鼓组和键盘区">
+      <div id="hallLights"></div>
+      <div id="hallDevices"></div>
+      <div id="waypoint" hidden></div>
+      <div id="person" aria-label="音乐制作人"><div id="figure"><img src="producer.png" alt="" draggable="false"></div></div>
+      <div id="hallPins"></div>
+    </div>
+  </div>
+  <div id="walkHint"><button id="interact"></button></div>
+  <div id="roomScroll" hidden>
+    <div id="scene">
+      <img src="room.png" alt="控制室，左侧话筒和唱机，中央调音台和键盘，右边开盘机和采样器" width="1586" height="992" draggable="false">
+      <div id="light"></div>
+      <div id="devices"></div>
+      <div id="markers"></div>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="room-brand"><i data-i="audio-lines"></i><div><small>CLUB HOUSE</small><h1>Studio 02</h1></div></div>
+    <div class="room-options">
+      <button id="changeView" data-i="audio-lines"><span>控制室</span></button>
+      <button id="showTools" title="设备导航" data-i="layout-grid"><span>设备</span></button>
+      <button id="showPins" title="显示或隐藏设备标记" aria-pressed="true" data-i="info"></button>
+      <button id="roomHelp" title="房间操作说明" data-i="circle-help"></button>
+      <button id="enter" title="打开编曲台" data-i="sliders-horizontal"><span>编曲台</span></button>
+      <button id="openDJ" data-i="disc-3" title="DJ 双唱盘和跟练">DJ</button>
+      <button id="workflow" title="制作流程" data-i="list-music">制作流程</button>
+    </div>
+  </div>
+  <div id="focusTray" hidden>
+    <div class="tray-head"><i id="toolIcon"></i><b id="toolName"></b><span id="toolInfo"></span><button id="returnFlow" hidden data-i="list-music">返回流程</button><button id="closeTray" title="收起设备" data-i="x"></button></div>
+    <div id="console"></div>
+  </div>
+  <div id="dock">
+    <div class="song"><i data-i="disc-3"></i><div><b id="songName"></b><small id="roomTime"></small></div></div>
+    <div class="room-actions">
+      <button id="roomStart" title="回到开头" data-i="skip-back"></button>
+      <button id="roomPlay" title="播放或暂停"></button>
+      <button id="roomStop" title="停止" data-i="square"></button>
+      <button id="roomRec" title="录入演奏" data-i="circle"></button>
+      <button id="roomLoop" title="循环播放" data-i="repeat"></button>
+    </div>
+    <button id="roomTempo" title="速度与节拍"></button>
+    <div class="listen"><button id="roomMute" title="总静音"></button><input type="range" id="roomVolume" min="0" max="100" aria-label="总音量"></div>
+  </div>
+  <div id="hoverLabel" aria-hidden="true"></div>
+</main>
+<main id="studio" hidden>
+<header>
+  <button id="backRoom" data-i="chevron-down" title="回到录音室"><span>房间</span></button>
+  <div class="brand"><svg viewBox="0 0 38 36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M3 16v6M11 9v20M19 4v27M27 10v14M35 14v5"/></svg><h1>Studio 02</h1></div>
+  <div class="file"><input maxlength="64" spellcheck="false" id="title" aria-label="工程名" title="点击修改工程名"><small id="state"></small></div>
+  <div class="tools">
+    <button id="editFlow" title="制作流程" data-i="list-music"><span>流程</span></button>
+    <button id="help" title="使用说明与快捷键" data-i="circle-help"></button>
+    <button id="undo" title="撤销 Ctrl+Z" data-i="undo-2"></button>
+    <button id="redo" title="重做 Ctrl+Shift+Z" data-i="redo-2"></button>
+    <span class="divider"></span>
+    <button id="new" title="新建空白工程" data-i="file-plus"></button>
+    <button id="open" title="打开工程" data-i="folder-open"><span>打开</span></button>
+    <button id="save" title="保存工程 Ctrl+S" data-i="save"><span>保存</span></button>
+    <button id="export" title="导出立体声 WAV" data-i="download" class="primary">导出 WAV</button>
+  </div>
+</header>
+<div class="transport">
+  <div class="controls buttons">
+    <button id="start" title="回到开头" data-i="skip-back"></button>
+    <button id="stop" title="停止并归位" data-i="square"></button>
+    <button id="play" title="播放或暂停 空格" data-i="play"></button>
+    <button id="rec" title="录入按键演奏 R" data-i="circle" aria-pressed="false"></button>
+    <button id="loop" title="循环播放 Shift + L" data-i="repeat" aria-pressed="true"></button>
+  </div>
+  <div class="clock"><b id="clock">01.1.1</b><small id="time">00:00.00</small></div>
+  <div class="tempo">
+    <button id="slower" title="减慢 1 BPM" data-i="minus"></button>
+    <label><input id="bpm" type="number" min="40" max="240" aria-label="每分钟节拍数" inputmode="numeric"><span>BPM</span></label>
+    <button id="faster" title="加快 1 BPM" data-i="plus"></button>
+    <button id="click" title="节拍器" data-i="metronome" aria-pressed="false"></button>
+  </div>
+  <label class="groove">摇摆 <input type="range" min="0" max="65" id="swing"><output id="swingOut"></output></label>
+  <div class="master"><div class="vu"><div><i id="left"></i></div><div><i id="right"></i></div></div>
+    <button id="mute" title="总静音" data-i="volume-2" aria-pressed="false"></button>
+    <input type="range" id="master" min="0" max="100" aria-label="总音量">
+    <output id="masterOut"></output>
+  </div>
+</div>
+<div class="room">
+  <section class="sequencer panel">
+    <div class="panelhead">
+      <h2><i data-i="layout-grid"></i>步进编曲</h2>
+      <div id="banks" class="tabs"></div>
+      <button id="chain" title="按歌曲顺序播放" data-i="list-music" aria-pressed="false">串联</button>
+      <div class="spacer"></div>
+      <button id="copy" title="将当前小节复制到其他小节" data-i="copy"><span>复制</span></button>
+      <button id="wipe" title="清空当前小节" data-i="eraser"><span>清空</span></button>
+    </div>
+    <div class="grid-scroll"><div id="grid"></div></div>
+  </section>
+  <aside class="panel inspector">
+    <div class="panelhead">
+      <h2><i data-i="sliders-horizontal"></i>通道设置</h2>
+      <strong id="channel"></strong>
+      <button id="reset" data-i="rotate-ccw" title="还原当前轨道的音色和混音参数"></button>
+    </div>
+    <div class="strip">
+      <div class="sample"><canvas id="wave" width="600" height="138" aria-label="音色波形"></canvas>
+        <button data-i="play" title="试听当前音色" id="preview"></button>
+      </div>
+      <div class="source">
+        <label class="select"><select id="voice" aria-label="选择音色"></select><i data-i="chevron-down"></i></label>
+        <button id="import" data-i="upload" title="导入音频采样"></button>
+        <button id="mic" data-i="mic" title="麦克风采样"></button>
+      </div>
+      <div id="mixer"></div>
+      <div class="editing"><strong id="editing">音符</strong><button id="clearRow" data-i="trash-2" title="清空所选轨道当前小节">清轨</button></div>
+      <div class="event">
+        <label>音高<select id="pitch" aria-label="音高"></select></label>
+        <label>力度<input id="velocity" type="number" min="1" max="127" aria-label="力度"></label>
+        <label>步长<input id="gate" type="number" min="1" max="16" aria-label="步长"></label>
+      </div>
+    </div>
+  </aside>
+  <section class="performance panel">
+    <div class="panelhead">
+      <h2><i data-i="piano"></i>实时演奏</h2>
+      <div id="liveTrack"></div>
+      <div class="spacer"></div>
+      <button id="midi" title="连接 MIDI 键盘" data-i="cable">MIDI</button>
+      <div class="octave"><button id="down" title="降低八度 Z" data-i="minus"></button><span id="oct"></span><button id="up" title="升高八度 X" data-i="plus"></button></div>
+    </div>
+    <div class="instruments"><div id="pads"></div><div id="keys"></div></div>
+  </section>
+</div>
+</main>
+<dialog id="dialog"></dialog>
+<dialog id="dj" aria-label="DJ 双唱盘"></dialog>
+<dialog id="academy" aria-label="第一首作品 · 互动跟练"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<input type="file" id="audioFile" accept="audio/*" hidden>
+<div hidden><img id="devicesArt" src="machines.png" alt=""><img id="deliveryArt" src="deliveries.png" alt=""></div>
+<script src="icons.js"></script>
+<script src="engine.js"></script>
+<script src="studio.js"></script>
+<script src="room.js"></script>
+<script src="path.js"></script>
+<script src="gear.js"></script>
+<script src="walk.js"></script>
+<script src="delivery.js"></script>
+<script src="flow.js"></script>
+<script src="course.js"></script>
+<script src="learn.js"></script>
+<script src="djengine.js"></script>
+<script src="djcourse.js"></script>
+<script src="djmix.js"></script>
+<script src="mixcoach.js"></script>
+<script src="dj.js"></script>
+</body>
+</html>

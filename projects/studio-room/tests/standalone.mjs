@@ -1,0 +1,43 @@
+import {readFileSync} from 'node:fs'
+import {launch} from './launch.mjs'
+import assert from 'node:assert/strict'
+const {page,browser,errors}=await launch()
+try{
+  const html=readFileSync(new URL('../dist/Studio-02-Visual.html',import.meta.url))
+  const requests=[]
+  await page.route('**/*',route=>{
+    requests.push(route.request().url())
+    return route.request().isNavigationRequest()?route.fulfill({body:html,contentType:'text/html;charset=utf-8'}):route.abort()
+  })
+  await page.goto('https://studio.test/Studio-02-Visual.html')
+  await page.waitForSelector('#flowWave')
+  await page.waitForFunction(()=>Array.from(document.images).every(img=>img.naturalWidth>0))
+  await page.waitForTimeout(250)
+  await page.screenshot({path:'/tmp/room-visual-direct.png'})
+  await page.click('#flowPlay')
+  await page.waitForFunction(()=>playing&&meterBuffer.some(n=>n>.002))
+  await page.click('#flowStop')
+  await page.click('#flowNew')
+  await page.click('dialog footer button:last-child')
+  assert.ok(await page.evaluate(()=>p.name==='新建工程'))
+  await page.click('#phase3')
+  assert.equal(await page.isDisabled('#exportSong'),true)
+  await page.click('#phase0')
+  await page.click('#sampleTrack0')
+  await page.click('#beat0')
+  await page.click('#beat4')
+  await page.click('#phase1')
+  await page.click('#appendCopy')
+  assert.ok(await page.evaluate(()=>p.order.join('')==='01230'))
+  await page.click('#phase2')
+  await page.locator('#flowMaster').press('Home')
+  await page.click('#phase3')
+  assert.equal(await page.isDisabled('#exportSong'),true)
+  await page.click('#flowUndo')
+  assert.equal(await page.isDisabled('#exportSong'),false)
+  await page.click('#closeTray')
+  assert.equal(await page.isVisible('#dock'),true)
+  assert.deepEqual(requests,['https://studio.test/Studio-02-Visual.html'])
+  assert.deepEqual(errors,[])
+  console.log('Single-file workbench, embedded graphics, audio, blank project and mute safeguards OK')
+}finally{await browser.close()}

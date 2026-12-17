@@ -1,0 +1,72 @@
+import { chromium } from 'playwright-core'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
+const ctx = await browser.newContext({viewport:{width:390,height:844},hasTouch:true})
+let page = await ctx.newPage()
+page.setDefaultTimeout(6000)
+const errors = []
+page.on('pageerror',e=>errors.push(e.message))
+const click = name => page.getByRole('button',{name,exact:true}).tap()
+async function ready() {
+  await page.waitForSelector('.key')
+  await page.evaluate(()=>document.fonts.ready)
+  assert.equal(await page.locator('.key').count(),7)
+  assert.ok(await page.locator('h1 img').evaluate(e=>e.naturalWidth>0))
+  assert.ok(await page.evaluate(()=>document.fonts.check('400 28px Lilita')))
+}
+try {
+  await page.goto('http://localhost:3000/#read')
+  await ready()
+  await page.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.active.state))
+  await ctx.setOffline(true)
+  await page.reload()
+  await ready()
+  assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller))
+  await click('选择谱号和练习范围')
+  await page.locator('summary').tap()
+  await click('清空')
+  assert.equal(await page.getByRole('button',{name:'确定',exact:true}).isDisabled(),true)
+  await click('高音谱号E4')
+  await page.screenshot({path:'/tmp/custom.png'})
+  await click('确定')
+  await click('E')
+  await page.waitForSelector('.key.correct')
+  await page.reload()
+  await ready()
+  await click('E')
+  await page.waitForSelector('.key.correct')
+  console.log('Passed: installed web app offline reload, custom note filter and mobile taps.')
+  await ctx.close()
+  const clean = await browser.newContext({offline:true, serviceWorkers:'block',hasTouch:true})
+  page = await clean.newPage()
+  page.setDefaultTimeout(6000)
+  page.on('pageerror',e=>errors.push(e.message))
+  const requests = []
+  page.on('request', request => { if (request.url().startsWith('http'))requests.push(request.url()) })
+  // The test runs in an empty document to guarantee complete independence
+  // from the HTTP origin, including its previously installed service worker.
+  await page.goto('about:blank')
+  const html = readFileSync(new URL('../dist/NoteFly.html',import.meta.url),'utf8')
+  await page.setContent(html)
+  await click('更换伙伴 泡泡')
+  await click('大熊猫 团团')
+  await click('选好了')
+  await page.locator('.musician .panda').waitFor()
+  await page.evaluate(()=>document.fonts.ready)
+  assert.ok(await page.evaluate(()=>document.fonts.check('400 28px KuaiLe','两个音一样吗')))
+
+  await click('识谱竞速')
+  await ready()
+  await page.setViewportSize({width:1440,height:900})
+  await page.waitForTimeout(650)
+  await page.screenshot({path:'/tmp/offline.png'})
+  await click('提示')
+  await page.locator('.suggest').tap()
+  await page.waitForSelector('.correct')
+  assert.deepEqual(requests,[])
+  assert.deepEqual(errors,[])
+  console.log('Passed: standalone HTML, no network requests or uncaught errors.')
+} finally {
+  await browser.close()
+}

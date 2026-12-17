@@ -1,0 +1,418 @@
+/* DJ booth */
+#dj{
+  --a:#66e7d1;--b:#ffac79;--gold:#ffda91;--deck:var(--gold);
+  --metal:linear-gradient(155deg,#333941,#24282e 41%,#1d2126);
+  --inset:inset 0 2px 5px #0009,0 1px 1px #fff2;
+  --lift:inset 0 1px 1px #ffffff26,0 2px 2px #000b;
+  --gap:clamp(7px,1.05vh,12px);--wheel:clamp(205px,31vh,305px);
+  width:min(97vw,1170px);max-width:100vw;max-height:97dvh;overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(#24262b,#18191c 30%,#111317);color:#fff7ea;
+  border:1px solid #666869;border-radius:20px;box-shadow:inset 0 1px 1px #fff3,0 12px 1px #0c0d10,0 25px 60px #000c;
+  font:14px/1.4 Inter,"PingFang SC","Microsoft Yahei",Arial,sans-serif;
+  scrollbar-width:thin;scrollbar-color:#595c62 #191b20;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+#dj::backdrop{background:#100c098f;backdrop-filter:blur(8px)}
+#dj .side0{--deck:var(--a)}
+#dj .side1{--deck:var(--b)}
+#dj button{font-size:13px;min-height:32px;gap:6px;color:#e0e3e5;transform:none;line-height:1.2}
+#dj button:hover:enabled{filter:brightness(1.2)}
+#dj button:active:enabled{filter:brightness(.85)}
+#dj svg{width:17px;height:17px}
+#dj :focus-visible{outline:2px solid var(--deck);outline-offset:2px}
+#dj .djTop,#dj .djLogo,#dj .djModes,#dj .recDock,#dj .djBottom,#dj .djLesson,#dj .djPager,#dj .djMissionLine,#dj .djTrack,#dj .waveRead,#dj .beatLeds,#dj .tempoBar,#dj .deckControl,#dj .phaseLine,#dj .crossZone,#dj .boxHead,#dj .djBpmInput{display:flex;align-items:center;gap:9px}
+#dj .djTop{padding:9px 16px;outline:none;border-bottom:1px solid #0006}
+#dj .djLogo{flex:1;gap:7px;font-size:16px;letter-spacing:1.5px;font-weight:800}
+#dj .djLogo svg{color:var(--gold);width:25px;height:25px}
+#dj .djLogo span{background:var(--gold);color:#252327;border-radius:4px;letter-spacing:.8px;font:900 italic 13px/1.45 var(--mono);padding:0 5px}
+#dj .djModes{gap:2px;padding:3px;border-radius:10px;background:#111317;box-shadow:var(--inset)}
+#dj .djModes button{color:#adb3bc;padding:0 18px}
+#dj .djModes [aria-pressed=true]{background:linear-gradient(#51493d,#39342f);box-shadow:var(--lift);color:var(--gold)}
+#dj .recDock{flex:1;justify-content:flex-end;gap:4px}
+#dj .recTime{font:600 13px var(--mono);margin:0 4px}
+#dj .djRec{color:#ff8580;background:#391f23;font-size:12px;letter-spacing:.7px;border:1px solid #703a40}
+#dj .djRec svg{fill:currentColor;width:11px;height:11px}
+#dj .djRec.on{background:#d64849;color:white;box-shadow:0 0 15px #ff73604d}
+#dj #djClose{background:#ffffff0c;border-radius:50%;width:33px;padding:0}
+#dj .djGuide{background:#25262a}
+#dj .djChapters{display:flex;gap:2px;padding:0 10px;overflow:auto;scrollbar-width:none;border-bottom:1px solid #434349}
+#dj .djChapters button{min-height:40px;flex:1 0 auto;border-radius:0;position:relative;color:#b6bac3;font-size:13px;padding-inline:6px}
+#dj .djChapters button:after{position:absolute;content:'';inset:auto -1px -1px;height:2px;background:linear-gradient(90deg,var(--a) var(--progress),transparent 0)}
+#dj .djChapters i{font:11px var(--mono);color:#989ca6}
+#dj .djChapters [aria-pressed=true]{color:var(--gold);background:#ffcf7e0e;border-bottom-color:currentColor}
+#dj .djChapters [aria-pressed=true] i{color:inherit}
+#dj .djChapters .djDone i{color:var(--a)}
+#dj .djLesson{padding:10px 16px;gap:13px;background:linear-gradient(90deg,#453b30,#292828 75%)}
+#dj .djMission{flex:1;min-width:0}
+#dj .djMissionLine{margin-bottom:3px;color:var(--gold);font-size:15px}
+#djCount{font-size:12px;color:inherit;white-space:nowrap}
+#djAction{color:#fffcf2;font-size:14px}
+#dj .djPager{gap:5px}
+#dj .djPager button,#dj #djMap{padding-inline:9px;background:#ffffff0b;border-color:#ffffff1f;min-height:35px}
+#dj #djMap{color:var(--gold)}
+#dj #djNext{min-width:94px;color:#151a18;background:var(--a)}
+#dj #djNext:disabled{background:#ffffff15;color:#c0c1c6;opacity:.64}
+#dj .passed .djMissionLine{color:var(--a)}
+#dj .passed .djMissionLine:before{content:'✓';font-weight:800}
+#dj .djPanel{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,21vw,246px) minmax(0,1fr);gap:8px;padding:10px 12px 0}
+#dj .djDeck,#dj .djCenter{border-radius:13px;padding:12px;box-shadow:var(--lift);border:1px solid #06070a;min-width:0;display:flex;flex-direction:column;gap:var(--gap);background:repeating-linear-gradient(0deg,#ffffff02 0 1px,transparent 1px 3px),var(--metal)}
+#dj .djTrack{min-width:0;gap:11px}
+#dj .deckLetter{display:grid;place-items:center;width:36px;height:36px;font:bold 22px var(--mono);border-radius:8px;background:var(--deck);color:#111c23}
+#dj .djNames{flex:1;min-width:0}
+#dj .djNames>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dj .djNames b{font-size:17px;letter-spacing:.15px}
+#dj .djNames small{color:#b5bac2;font-size:11px}
+#dj .deckBPM{display:flex;align-items:baseline;color:var(--deck);gap:4px;font:bold 22px var(--mono);letter-spacing:-.5px}
+#dj .deckBPM small{font-size:10px;color:inherit}
+#dj .djTrack button{background:#161a20;border:1px solid #ffffff12}
+#dj .djScreen,#dj .phaseScope{background:#0d1217;border-radius:8px;box-shadow:var(--inset);padding:6px 9px 7px}
+#dj .waveRead{font:11px var(--mono);justify-content:space-between;margin:0 0 3px;color:#c9d3d9}
+#dj .waveRead span:first-child{color:var(--deck);font-size:13px;font-weight:bold;min-width:44px}
+#dj .beatLeds{gap:4px}
+#dj .beatLeds i{width:14px;height:5px;background:#34393f;border-radius:1px}
+#dj .beatLeds i.lit{background:var(--deck);box-shadow:0 0 7px var(--deck)}
+#dj .djScope{display:block;width:100%;height:clamp(37px,6.5vh,68px);cursor:crosshair;touch-action:manipulation}
+#dj .platterZone{flex:1;display:grid;align-items:center;grid-template-columns:45px minmax(0,1fr) 45px;gap:9px;grid-template-areas:"pads wheel loop";padding:4px 2px}
+#dj .djWheel{grid-area:wheel;position:relative;width:min(100%,var(--wheel));aspect-ratio:1;justify-self:center;border-radius:50%;touch-action:none;cursor:grab;background:conic-gradient(#6f777f,#faf4df 10%,#525565 19%,#c3c7cf 29%,#666a72 41%,#d6d5cf 49%,#9c9fa8 58%,#55585e 70%,#e1e2e3 86%,#6f777f);box-shadow:0 0 0 2px #0d0d11,0 0 0 3px #787c80,0 0 0 5px #141518,0 5px 14px 4px #000c}
+#dj .djWheel:before{position:absolute;content:'';inset:1%;border-radius:50%;background:repeating-conic-gradient(#23272bcc 0deg 1.4deg,#0b101396 1.4deg 2deg,transparent 2deg 3.6deg),radial-gradient(circle,#25282e 65%,#050609 66% 67%,transparent 67%)}
+#dj .djWheel.held{cursor:grabbing;box-shadow:0 0 0 3px var(--deck),0 0 26px #ffffff44}
+#dj .blackWax{position:absolute;inset:4.3%;border-radius:50%;overflow:hidden;box-shadow:0 1px 3px 2px #000,inset 0 0 4px 2px #000;background:repeating-radial-gradient(circle,#0000 0 1.4px,#0008 1.6px 2px,#ffffff12 2.4px 2.85px),repeating-conic-gradient(from -30deg,#101014 0deg,#24252a 22deg,#131417 35deg,#07080c 70deg,#1d1e26 98deg,#55555b 118deg,#20212a 136deg,#14151b 149deg,#101014 180deg)}
+#dj .blackWax:before{content:'';position:absolute;inset:10%;border-radius:50%;border:2px solid #0007;box-shadow:0 0 0 1px #ffffff12,inset 0 0 0 11px #14141933}
+#dj .waxArt{position:absolute;inset:28%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px #000a,0 0 0 5px #fff2;text-align:center;color:#102b34;background:radial-gradient(circle at 52% 44%,#fff5b1 0 21%,transparent 22%),linear-gradient(#25a39b,#99e6bf 47%,#ffc075 55%,#1c6f77 56%,#366878 75%,#121a34)}
+#dj .side1 .waxArt{background:radial-gradient(circle at 52% 41%,#ffefaa 0 24%,transparent 25%),linear-gradient(#e87e73,#ffae6f 42%,#ff8582 56%,#ab536a 57%,#744772 75%,#311e43);color:#592335}
+#dj .waxArt i{position:absolute;inset:32% 0 0;background:linear-gradient(#142332,#111727);clip-path:polygon(0 14%,18% 30%,22% 22%,48% 64%,74% 15%,89% 34%,100% 27%,100% 100%,0 100%)}
+#dj .side1 .waxArt i{background:repeating-linear-gradient(#35223e 0 7%,transparent 7% 11%),linear-gradient(#c66078,#30182f);clip-path:polygon(0 14%,29% 47%,80% 14%,100% 35%,100% 100%,0 100%)}
+#dj .waxArt b,#dj .waxArt span{position:absolute;left:0;right:0;font:bold 9px var(--mono);letter-spacing:1px;top:13%}
+#dj .waxArt span{top:74%;color:white;font-size:8px}
+#dj .positionNeedle{position:absolute;top:.5%;left:calc(50% - 1.5px);width:3px;height:22.5%;background:var(--deck);box-shadow:0 0 9px var(--deck)}
+#dj .spindle{position:absolute;inset:47.7%;border-radius:50%;background:linear-gradient(120deg,#fff,#757577);box-shadow:0 1px 3px 1px #15171d}
+#dj .deckPads{grid-area:pads}
+#dj .loopPads{grid-area:loop}
+#dj .loopPads,#dj .deckPads{display:grid;gap:8px}
+#dj .loopIcon{color:var(--deck);display:flex;justify-content:center}
+#dj .djPanel button{box-shadow:var(--lift);background:linear-gradient(#3c4047,#282c32);border:1px solid #111318;font:700 12px var(--mono);padding-inline:6px;letter-spacing:.35px}
+#dj .platterZone button{min-height:clamp(32px,4.6vh,45px)}
+#dj .deckPads button:nth-child(3){color:var(--deck)}
+#dj .djPanel button[aria-pressed=true]{background:var(--deck);color:#0d151e;box-shadow:0 0 10px color-mix(in srgb,var(--deck) 32%,transparent)}
+#dj .tempoBar button{min-height:29px}
+#dj input[type=range]{touch-action:none;--thumb:var(--deck);--tw:15px;--th:24px;--rot:90deg;height:28px;background:linear-gradient(#090b0f,#090b0f) center/100% 6px no-repeat,repeating-linear-gradient(to right,#798086 0 1px,transparent 1px 5%) center/100% 13px no-repeat;cursor:ew-resize}
+#dj input[type=range]::-webkit-slider-thumb{background:linear-gradient(var(--rot),#151618,#51545b 20%,#202125 34% 43%,var(--thumb) 44% 56%,#23252b 57% 66%,#53555b 80%,#171819);width:var(--tw);height:var(--th);border:1px solid #08090b;box-shadow:var(--lift);border-radius:4px}
+#dj input[type=range]::-moz-range-thumb{background:var(--thumb);width:var(--tw);height:var(--th);border-radius:4px}
+#dj .deckControl{display:grid;grid-template-columns:1.1fr 1.2fr 1.1fr .75fr .75fr}
+#dj .deckControl button{min-height:clamp(37px,5vh,49px);border-radius:10px}
+#dj .deckControl button:first-child{background:linear-gradient(#263731,#13231e);color:#7df4bc;border:1px solid #4ab187}
+#dj .deckControl button:first-child[aria-pressed=true]{background:#75f4b9;color:#0c372e}
+#dj .deckControl button:first-child svg{fill:currentColor}
+#dj .deckControl button:nth-child(2){color:var(--gold);border-color:#ae8449;background:linear-gradient(#493c30,#2b2621)}
+#dj .deckControl button:nth-child(3){color:var(--deck)}
+#dj .djCenter{background:linear-gradient(110deg,#26292f,#17191d);gap:var(--gap);justify-content:space-between}
+#dj .phaseScope{padding:7px 12px 10px}
+#dj .phaseLine,#dj .crossZone{justify-content:space-between;font:600 12px var(--mono)}
+#dj .phaseLine b:first-child,#dj .crossZone b:first-child,#dj #phaseText.aligned{color:var(--a)}
+#dj .phaseLine b:last-child,#dj .crossZone b:last-child{color:var(--b)}
+#dj .phaseRail{margin:8px 0 2px;height:7px;position:relative;background:linear-gradient(to right,transparent 49%,#fff 49% 51%,transparent 51%),repeating-linear-gradient(to right,#6b7477 0 1px,transparent 1px 5%);border-right:1px solid #6b7477}
+#dj #phaseCursor{position:absolute;top:-3px;width:4px;height:13px;transform:translateX(-2px);background:var(--gold);box-shadow:0 0 6px var(--gold)}
+#dj .eqGrid{display:grid;grid-template-columns:1fr 48px 1fr;gap:clamp(6px,1.1vh,11px) 2px;place-items:center}
+#dj .eqLabel{color:#bdc2cb;font:600 11px var(--mono);letter-spacing:1px}
+#dj .eqKnob{display:flex;gap:6px;align-items:center;cursor:ns-resize;touch-action:none;justify-content:center;border-radius:8px}
+#dj .eqKnob.side1{flex-direction:row-reverse}
+#dj .knobValue{font:11px var(--mono);color:var(--deck);width:20px;text-align:center}
+#dj .knobCap{display:block;position:relative;width:clamp(32px,4.9vh,47px);aspect-ratio:1;border-radius:50%;box-shadow:0 2px 5px 1px #000;transform:rotate(var(--angle));border:1px solid #070709;background:radial-gradient(circle,#34373e 0 53%,#44474c 59%,#14161b 63%,transparent 67%),repeating-conic-gradient(#121519 0 6deg,#393a3e 6deg 12deg)}
+#dj .knobCap:after{content:'';display:block;width:3px;position:absolute;inset:2px auto 55% calc(50% - 1.5px);background:var(--deck);box-shadow:0 0 6px var(--deck)}
+#dj .channelPair{contain:size;display:grid;grid-template-columns:1fr 1fr;flex:1;min-height:82px;margin:2px 0;padding-block:7px;border-block:1px solid #ffffff15}
+#dj .volumeChannel{display:flex;align-items:center;justify-content:space-evenly;position:relative;gap:2px;min-height:0}
+#dj .volumeChannel.side1{flex-direction:row-reverse}
+#dj .volumeChannel + .volumeChannel{border-left:1px solid #ffffff18}
+#dj input.djFader{width:34px;height:100%;min-height:72px;flex:none;writing-mode:vertical-lr;direction:rtl;cursor:ns-resize;--tw:32px;--th:18px;--rot:180deg;background:linear-gradient(#070809,#070809) center/6px 100% no-repeat,repeating-linear-gradient(0deg,#686970 0 1px,transparent 1px 10%) center/19px 100% no-repeat}
+#dj .faderReading{font:12px var(--mono);color:var(--deck)}
+#dj .djMeter{align-self:stretch;width:8px;background:repeating-linear-gradient(0deg,#33383f 0 4px,#090c10 4px 6px);border-radius:2px;overflow:hidden}
+#dj .djMeter i{display:block;height:100%;clip-path:inset(100% 0 0);background:repeating-linear-gradient(0deg,transparent 0 4px,#101419 4px 6px),linear-gradient(#ff564c 0 9%,#ffdc6d 10% 25%,#61e199 27%)}
+#dj .headphoneRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+#dj .headphoneRow button{color:var(--deck)}
+#dj .crossZone{height:42px;padding:0 4px}
+#dj #cross{--tw:24px;--th:34px;--thumb:#fff7e6;height:36px}
+#dj .djBottom{padding:9px 17px 11px;font-size:13px;color:#c6c9cf}
+#dj .djBottom>svg{color:var(--gold)}
+#djHint{flex:1}
+#dj #djStop{color:#ffc1b7;background:#ffffff0c}
+#dj .djTarget{outline:2px solid var(--gold)!important;outline-offset:3px;animation:djPulse 1.5s ease-in-out infinite}
+@keyframes djPulse{0%,100%{box-shadow:0 0 9px #ffd98740}50%{box-shadow:0 0 19px #ffce71ac}}
+#dj .djLoading{display:grid;place-items:center;min-height:40vh;color:var(--gold)}
+#dj .djNotice{position:fixed;z-index:10;inset:auto 50% 5%;width:max-content;max-width:min(90vw,495px);transform:translateX(50%);font-size:13px;pointer-events:none;background:#f8deab;color:#271c15;padding:9px 15px;border-radius:11px;box-shadow:0 4px 25px #0009}
+#dj .djOverlay{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#05070aab;backdrop-filter:blur(3px)}
+#dj .djBox{padding:18px;width:min(93vw,475px);max-height:92dvh;overflow:auto;display:grid;gap:12px;border-radius:15px;background:#27292e;border:1px solid #49494e;box-shadow:0 9px 40px #0009}
+#dj .boxHead{justify-content:space-between;font-size:18px}
+#dj .djSmall{color:#bac2cc;font-size:13px;line-height:1.6}
+#dj .djBox button{min-height:42px;box-shadow:var(--lift);background:#33373e;justify-content:flex-start;color:#fbf7ed;overflow:hidden;white-space:normal;text-align:left}
+#dj .boxHead button{min-height:32px}
+#dj .djLib,#dj .djStepList{display:grid;gap:7px}
+#dj .djLib button svg,#dj .djStepList button small{color:var(--deck)}
+#dj .djLib small,#dj .djStepList button svg{margin-left:auto;color:var(--deck)}
+#dj .djStepList{grid-template-columns:1fr 1fr}
+#dj .djStepList button svg{color:var(--a)}
+#dj .djBox [aria-pressed=true],#dj .djBox .djResume{background:#64503a;color:var(--gold)}
+#dj .djBpmInput{justify-content:space-between}
+#dj .djBpmInput input{width:76px;margin-left:6px}
+#dj .djBpmInput button{flex:1;justify-content:center;background:#275349}
+#lounge #openDJ,#academy #lessonDJ{color:#ffda91}
+@media(prefers-reduced-motion:reduce){#dj .djTarget{animation:none}}
+@media(max-height:800px) and (min-width:761px){
+  #dj{--wheel:clamp(165px,30vh,230px);--gap:6px}
+  #dj .djTop{padding:5px 12px}
+  #dj .djChapters button{min-height:33px}
+  #dj .djLesson{padding:6px 12px}
+  #dj .djPanel{padding:7px 8px 0}
+  #dj .djDeck,#dj .djCenter{padding:9px}
+  #dj .eqGrid{row-gap:5px}
+  #dj .knobCap{width:clamp(30px,4.6vh,36px)}
+  #dj .platterZone{padding-block:6px}
+  #dj .deckPads,#dj .loopPads{gap:5px}
+  #dj .djBottom{padding:5px 12px}
+  #dj .channelPair{padding:4px 0}
+}
+@media(max-width:970px) and (min-width:761px){
+  #dj .djDeck,#dj .djCenter{padding:8px}
+  #dj .djPanel{padding-inline:6px;gap:5px}
+  #dj .platterZone{grid-template-columns:36px minmax(0,1fr) 36px}
+  #dj .djTrack,#dj .deckControl{gap:5px}
+  #dj .deckLetter{font-size:17px;width:28px;height:28px}
+  #dj .deckBPM{font-size:17px}
+  #dj .djNames b{font-size:14px}
+  #dj .deckBPM small,#dj .djNames small{font-size:10px}
+  #dj .knobCap{width:34px}
+  #dj .eqKnob{gap:2px}
+  #dj .djNames small{max-width:92px}
+  #dj .djChapters button{font-size:12px}
+}
+@media(max-width:760px){
+  #dj{width:100vw;max-height:100dvh;border:0;border-radius:0;--gap:5px;scrollbar-width:none}
+  #dj .djTop{gap:4px;padding:5px 7px}
+  #dj .djLogo{flex:0 1 auto}
+  #dj .djLogo svg,#dj .djLogo b,#dj .loopIcon,#dj .deckBPM small{display:none}
+  #dj .djTop button{padding:0 6px;min-height:30px;font-size:12px;gap:4px}
+  #dj .djRec{letter-spacing:0}
+  #dj .recTime{font-size:11px;margin:0}
+  #dj .recDock{gap:1px}
+  #dj #djClose{width:29px}
+  #dj .djChapters{padding-inline:4px}
+  #dj .djChapters button{min-height:31px;font-size:12px}
+  #dj .djGuide{position:sticky;top:0;z-index:3;box-shadow:0 2px 5px #0003}
+  #dj .djLesson{position:relative;gap:6px;padding:5px 8px 7px}
+  #dj .djPager{position:absolute;right:6px;top:4px;gap:3px}
+  #dj .djPager button,#dj #djMap{padding-inline:5px;min-height:29px;font-size:12px}
+  #dj #djNext{min-width:62px;gap:1px}
+  #dj .djMissionLine{min-height:28px;padding-right:132px;margin-bottom:1px;gap:5px;font-size:13px}
+  #djCount{font-size:11px}
+  #djAction{font-size:12px;min-height:17px}
+  #dj .djPanel{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 5px 0}
+  #dj .djDeck,#dj .djCenter{padding:7px;gap:5px;border-radius:9px}
+  #dj .djTrack{gap:5px;flex-wrap:wrap}
+  #dj .deckLetter{width:24px;height:24px;font-size:16px;border-radius:5px}
+  #dj .djNames b{font-size:13px}
+  #dj .djNames small{display:none}
+  #dj .deckBPM{font-size:15px;letter-spacing:-1px}
+  #dj .djTrack button{padding:0 4px;min-height:26px}
+  #dj .djTrack button svg{width:15px;height:15px}
+  #dj .djScreen{padding:4px 5px}
+  #dj .waveRead,#dj .waveRead span:first-child{font-size:10px;gap:4px;min-width:0}
+  #dj .beatLeds{gap:2px}
+  #dj .beatLeds i{width:6px;height:4px}
+  #dj .djScope{height:clamp(30px,4.1vh,50px)}
+  #dj .platterZone{grid-template-areas:"wheel" "pads" "loop";grid-template-columns:minmax(0,1fr);padding:0;gap:5px;justify-content:center}
+  #dj .djWheel{width:min(91%,clamp(103px,16vh,184px));margin:6px auto}
+  #dj .waxArt span{font-size:5px;letter-spacing:0}
+  #dj .deckPads,#dj .loopPads{grid-template-columns:repeat(4,1fr);gap:4px}
+  #dj .djPanel button{padding-inline:2px;min-height:29px;font-size:11px;border-radius:6px}
+  #dj .djPanel svg{width:15px;height:15px}
+  #dj .tempoBar{gap:6px}
+  #dj .tempoBar button{min-width:27px}
+  #dj .deckControl{gap:3px;grid-template-columns:1fr 1.1fr 1.23fr .81fr .81fr}
+  #dj .deckControl button{min-height:34px;font-size:10px}
+  #dj .djCenter{display:grid;grid-column:1 / -1;grid-row:2;grid-template-columns:1fr 1fr;gap:6px 14px;grid-template-areas:"eq phase" "eq levels" "eq phones" "cross cross"}
+  #dj .eqGrid{grid-area:eq;grid-template-columns:1fr 38px 1fr;gap:5px 0}
+  #dj .knobCap{width:clamp(28px,8.6vw,40px)}
+  #dj .knobValue{font-size:10px;width:17px}
+  #dj .eqKnob{gap:3px}
+  #dj .eqLabel{font-size:10px;letter-spacing:.3px}
+  #dj .phaseScope{grid-area:phase;padding:4px 9px 5px}
+  #dj .phaseLine{font-size:10px}
+  #dj .phaseRail{margin-top:5px;height:5px}
+  #dj #phaseCursor{height:10px}
+  #dj .channelPair{grid-area:levels;min-height:77px;padding-block:0;margin:0;border:none}
+  #dj .headphoneRow{grid-area:phones}
+  #dj .crossZone{grid-area:cross;height:35px;gap:12px}
+  #dj #cross{height:31px;--th:27px}
+  #dj .djBottom{padding:6px 10px;gap:6px;font-size:11px}
+  #dj .djBottom button{min-height:28px;padding-inline:6px;font-size:11px}
+  #dj .djBox{padding:12px}
+  #dj .djStepList button{font-size:12px;padding:4px 5px}
+  #academy #lessonDJ{padding-inline:6px;gap:4px}
+  #lounge #openDJ svg{display:none}
+  #lounge #openDJ{font-size:12px}
+}
+@media(max-width:480px){
+  #dj .djLogo,#dj #djMap{display:none}
+  #academy #lessonDJ svg{display:none}
+  #dj .djLesson{min-height:64px}
+}
+@media(max-width:374px){
+  #dj .recTime{display:none}
+  #dj .djMissionLine{font-size:12px;gap:3px}
+  #dj .djPager button{padding-inline:3px}
+  #dj .djPanel{padding-inline:2px;gap:3px}
+  #dj .djDeck,#dj .djCenter{padding:5px}
+  #dj .djCenter{column-gap:6px}
+  #dj .djTrack{gap:3px}
+  #dj .djNames b{font-size:11px}
+  #dj .deckBPM{font-size:13px}
+  #dj .deckLetter{width:18px;height:21px;font-size:14px}
+  #dj .djTrack button{padding-inline:3px}
+  #dj .deckControl button{font-size:9px;padding-inline:0}
+  #dj .djStepList{grid-template-columns:1fr}
+  #lounge #workflow svg{display:none}
+}
+#dj:focus{outline:none}
+#dj .djMissionLine #djProgress{color:var(--a);font:600 12px var(--mono);white-space:nowrap}
+#dj .djLesson{position:relative}
+#dj #djBeatBar{position:absolute;inset:auto 0 0;display:flex;gap:3px;height:3px}
+#dj #djBeatBar i{flex:1;background:#ffffff17}
+#dj #djBeatBar .lit{background:var(--a)}
+#dj .djStepList button:disabled{opacity:.68}
+#dj .djBox .djResume{justify-content:center}
+@media(max-width:490px){
+  #academy .courseTop>i{display:none}
+  #academy .courseTop{gap:6px;padding-inline:9px}
+  #academy .courseTitle b,#academy .courseOverall{white-space:nowrap}
+  #academy .courseOverall>span:first-of-type{display:none}
+  #dj .djTrack{gap:4px}
+  #dj .djNames b{font-size:12px;letter-spacing:0}
+  #dj .djMissionLine #djProgress{font-size:10px}
+  #djCount span{display:none}
+}
+@media(max-width:374px){
+  #dj .djNames b{font-size:10px}
+  #academy .courseTitle b{font-size:14px}
+  #dj .djMissionLine #djProgress{display:none}
+}
+
+/* Phrase map, input gains and guided DJ transitions */
+#dj .djTrim,#dj .mixCoach{display:none}
+#dj .djModes button{padding-inline:14px}
+#dj:is(.djMixing,.djFree) .djTrim{display:flex;align-items:center;gap:10px;padding:0 3px;font:11px var(--mono);letter-spacing:.5px;color:#c4cbd3}
+#dj .djTrim input{height:20px;--th:18px;--tw:12px}
+#dj .djTrim output{font-size:11px;color:var(--deck);min-width:56px;text-align:right;letter-spacing:0}
+#dj.djMixing{--wheel:clamp(184px,29vh,265px);--gap:clamp(5px,.75vh,9px)}
+#dj.djMixing .djScope{height:clamp(35px,5.8vh,58px)}
+#dj.djMixing .mixCoach{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:22px;align-items:center;min-height:53px;padding:6px 16px 7px;background:linear-gradient(115deg,#15191f,#202329);border-bottom:1px solid #3e4147;box-shadow:inset 0 1px 3px #0004}
+#dj .mixTracks{display:grid;gap:4px}
+#dj .mixRow{display:grid;grid-template-columns:18px repeat(8,1fr);gap:4px;align-items:center}
+#dj .mixRow b{font:700 12px var(--mono);color:var(--deck)}
+#dj .mixRow i{display:block;text-align:center;border-radius:3px;background:#34383f;font:11px/16px var(--mono);color:#b1b8c0}
+#dj .mixRow i:nth-child(6){margin-left:7px}
+#dj .mixRow i.past{background:color-mix(in srgb,var(--deck) 18%,#20242a);color:var(--deck)}
+#dj .mixRow i.now{color:#141b27;background:var(--deck);font-weight:bold;box-shadow:0 0 7px color-mix(in srgb,var(--deck) 29%,transparent)}
+#dj .mixReadout{display:grid;gap:8px;align-items:center;border-left:1px solid #454852;padding:1px 6px 1px 22px}
+#dj .mixWords{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:13px;line-height:1.25;letter-spacing:.1px}
+#dj .mixWords output{font:600 13px var(--mono);color:var(--gold)}
+#dj .done .mixWords output,#dj .mixReadout:has(.hit) output{color:var(--a)}
+#dj .mixRail{height:7px;background:#0d1015;position:relative;border-radius:3px;box-shadow:0 1px #ffffff21}
+#dj .mixRail .zone{position:absolute;top:0;bottom:0;background:#589585;min-width:5px;border-radius:2px}
+#dj .mixRail .pin{width:4px;height:13px;border-radius:2px;position:absolute;top:-3px;background:var(--gold);box-shadow:0 0 5px #ffe6a777;transform:translateX(-2px)}
+#dj .mixRail.hit .pin{background:var(--a);box-shadow:0 0 7px #51ffd4cc}
+#dj .mixBeats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#dj .mixBeats i{height:6px;background:#393f47;border-radius:2px}
+#dj .mixBeats i.lit{background:var(--gold);box-shadow:0 0 5px #ffbd6355}
+#dj .mixLive{display:flex;grid-column:1/-1;align-items:center;gap:16px}
+#dj .mixSequence{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#dj .mixSequence>div{position:relative;border-radius:5px;text-align:center;line-height:1.2;padding:3px 1px;background:#2c3037;color:#adb6c1;font-size:12px;overflow:hidden}
+#dj .mixSequence b{display:block;color:var(--a);font:700 11px var(--mono);margin-bottom:2px}
+#dj .mixSequence>div:nth-child(n+5) b{color:var(--b)}
+#dj .mixSequence .current{background:#5b4831;color:#ffde9f}
+#dj .mixSequence .current:after{position:absolute;height:2px;bottom:0;left:0;width:var(--played,0%);content:'';background:var(--gold)}
+#dj .mixSequence .ok{color:var(--a);background:#28433e}
+#dj .mixSequence .miss{color:#ffab8e;background:#56342e}
+#dj .mixActions,#dj .mixFoot{display:flex;align-items:center;justify-content:center;gap:6px}
+#dj .mixActions button{box-shadow:var(--lift);background:#343941;min-height:35px}
+#dj #mixStart{background:var(--gold);color:#261f19}
+#dj #mixStart svg{width:11px;height:11px;fill:#d14d37;color:#d14d37}
+#dj #mixReview{background:#30584d;color:var(--a)}
+#dj .mixFoot button{flex:1;justify-content:center}
+#dj .mixChecks,#dj .mixOutline{display:grid;gap:6px}
+#dj .mixOutline>div{display:flex;gap:15px;align-items:center;border-radius:7px;padding:7px 10px;background:#1e2026;font-size:13px}
+#dj .mixOutline b,#dj .mixCheck i{font:12px var(--mono);color:var(--gold)}
+#dj .mixCheck b{white-space:nowrap}
+#dj .mixCheck span{font-size:12px;text-align:right;margin-left:auto;color:var(--a)}
+#dj .mixCheck.retry span{color:#ffaf8b}
+#dj .mixCheck.playing{background:#33554b;outline:1px solid var(--a)}
+#dj .mixCheck.playing svg{color:var(--a);fill:var(--a)}
+#dj.djLive .djLesson{background:linear-gradient(100deg,#37362d,#272629)}
+#dj.mixRunning .djChapters{pointer-events:none;opacity:.62}
+#dj.mixRunning #record:enabled{cursor:pointer}
+#dj .mixActions button.djTarget{outline-offset:2px}
+@media (min-width:761px) and (max-height:825px){
+  #dj.djMixing{--wheel:clamp(160px,26vh,211px);--gap:5px}
+  #dj.djMixing .djDeck,#dj.djMixing .djCenter{padding:8px}
+  #dj.djMixing .djScope{height:4.9vh}
+  #dj.djMixing .djTrim input{height:18px}
+  #dj.djMixing .platterZone{padding-block:5px}
+  #dj.djMixing .mixCoach{min-height:47px;padding-block:5px}
+  #dj .djModes button{padding-inline:9px}
+}
+@media (min-width:761px) and (max-width:940px){
+  #dj .djModes button{padding-inline:6px}
+  #dj .djTop{gap:5px;padding-inline:9px}
+  #dj .djLogo{font-size:14px}
+  #dj .djLogo svg{display:none}
+  #dj .mixSequence>div{font-size:10px}
+  #dj .mixActions button{padding:0 5px}
+}
+@media(max-width:760px){
+  #dj .djTop{gap:4px;padding-inline:6px}
+  #dj .djModes button{padding-inline:5px;font-size:12px}
+  #dj.djMixing .mixCoach{min-height:43px;gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);padding:4px 8px}
+  #dj .mixRow{grid-template-columns:11px repeat(8,1fr);gap:2px}
+  #dj .mixRow i:nth-child(6){margin-left:3px}
+  #dj .mixRow i{font-size:10px;line-height:14px}
+  #dj .mixRow b{font-size:10px}
+  #dj .mixReadout{gap:5px;padding:2px 1px 2px 8px}
+  #dj .mixWords,#dj .mixWords output{font-size:11px;letter-spacing:-.3px}
+  #dj.djMixing .djDeck,#dj.djMixing .djCenter{gap:4px}
+  #dj.djMixing .djScope{height:clamp(30px,3.8vh,47px)}
+  #dj.djMixing .djWheel{width:min(91%,clamp(95px,14.1vh,175px))}
+  #dj:is(.djMixing,.djFree) .djTrim{font-size:10px;gap:4px;padding:0;letter-spacing:0}
+  #dj .djTrim input{height:21px}
+  #dj .djTrim output{min-width:44px;font-size:10px}
+  #dj .mixLive{gap:7px;min-width:0}
+  #dj .mixSequence{gap:2px}
+  #dj .mixSequence span{display:none}
+  #dj .mixSequence b{margin:0;line-height:23px}
+  #dj .mixActions button{font-size:11px;min-height:30px;padding:0 6px;gap:4px}
+  #dj .mixActions button svg{display:none}
+  #dj .mixActions{gap:4px}
+  #dj.djLive #djProgress{display:inline;font-size:11px}
+  #dj.djLive .djMissionLine{padding-right:0}
+  #dj .mixCheck span{font-size:11px}
+  #dj .mixCheck b{font-size:12px}
+  #dj .mixCheck{padding-inline:6px}
+}
+@media(max-width:400px){
+  #dj .djTop button{padding-inline:4px}
+  #dj .djModes button{padding-inline:4px;font-size:11.5px}
+  #dj .djTop .recDock button{gap:2px}
+  #dj .mixWords,#dj .mixWords output{font-size:10px}
+}
+@media(max-width:355px){
+  #dj .djModes button{padding-inline:3px;font-size:11px}
+  #dj .djTop{gap:2px;padding-inline:3px}
+  #dj #record{letter-spacing:0;font-size:10px}
+  #dj .djTop button svg{width:14px;height:14px}
+  #dj .mixWords output{font-size:9px}
+  #dj .mixCoach{gap:7px}
+}
+@media(max-width:500px){
+  #dj .mixFoot button{padding-inline:4px;font-size:12px;gap:4px}
+  #dj .mixFoot svg{width:14px}
+}
+@media(max-width:360px){
+  #dj .mixFoot button{font-size:11px}
+  #dj .mixFoot svg{display:none}
+}
