@@ -18,6 +18,6 @@ writeFileSync('dist/Studio-02-DJ-Mix.html',html.replace('<body>','<body data-dj-
 
 // Serve only the web assets in the dedicated preview directory.
 mkdirSync('public',{recursive:true})
-for(const name of ['index.html','studio.css','engine.js','icons.js','studio.js','room.js','path.js','gear.js','walk.js','delivery.js','flow.js','flow.css','learn.js','course.js','learn.css','djengine.js','djcourse.js','djmix.js','mixcoach.js','dj.js','dj.css','machines.png','deliveries.png','hall.png','room.png','producer.png','LICENCE-lucide.txt']){
+for(const name of ['index.html','studio.css','engine.js','icons.js','studio.js','room.js','path.js','gear.js','walk.js','delivery.js','flow.js','flow.css','learn.js','course.js','learn.css','djengine.js','djcourse.js','djmix.js','mixcoach.js','library.js','dj.js','dj.css','machines.png','deliveries.png','hall.png','room.png','producer.png','LICENCE-lucide.txt']){
   copyFileSync(name,'public/'+name)
 }

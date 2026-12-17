@@ -41,6 +41,7 @@ function storage(){
       db=req.result
       const r=db.transaction('drafts').objectStore('drafts').get('active')
       r.onsuccess=()=>{
+        if(dirty){autoSave();return}
         if(revision||!r.result||playing)return
         try{p=readProject(r.result);refresh();$('state').textContent='已恢复草稿'}
         catch{$('state').textContent='草稿不可用'}
@@ -521,6 +522,17 @@ async function exportMix(order,tail,whole=true){
   }catch{report('无法导出，请检查设备的可用内存')}
   finally{rendering=false;$('export').disabled=false;window.workflowUI?.sync()}
 }
+function replaceProject(next){
+  halt(true)
+  bank=0
+  row=5
+  step=-1
+  chain=false
+  cursor=0
+  mutate(()=>{p=next})
+  clock(0)
+  window.workflowUI?.switched()
+}
 function files(){
   bind('copy',()=>{
     const src=bank
@@ -538,10 +550,7 @@ function files(){
     const b=bank
     confirmChange('清空小节 '+banks[b],'移除该小节内的全部音符，保留其他小节和混音参数。可以撤销。',()=>mutate(()=>{p.tracks.forEach(t=>t.banks[b].fill(null));step=-1}))
   })
-  function replace(next){
-    halt(true);bank=0;row=5;step=-1;chain=false;cursor=0
-    mutate(()=>{p=next});clock(0);window.workflowUI?.switched()
-  }
+  const replace=replaceProject
   bind('new',()=>$('flowNew')?window.workflowUI.newSession(replace):modal('新建工程','<p>当前草稿会被替换。需要留存时，请先关闭此窗口并保存工程。</p>',[
     ['载入示例','',()=>replace(project())],['新建空白工程','primary',()=>replace(project(false))]
   ]))

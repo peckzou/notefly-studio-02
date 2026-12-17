@@ -100,6 +100,7 @@
       rehearse(step){drill=step;go(step.index,true)},
       acquired(result,score){
         take=result
+        archiveTake(result,"八小节合练",score)
         progress.best=Math.max(progress.best||0,score)
         passed=score===8
         if(passed&&!progress.done.includes(current.index))progress.done.push(current.index)
@@ -471,12 +472,24 @@
     }
     sync()
   }
+  function archiveTake(result,label,score){
+    const savedSession=session
+    const announce=message=>{
+      if(root.open&&session===savedSession&&take===result)tip(message)
+      else if(!root.open)report(message)
+    }
+    studioLibrary.saveRecording(result,label,score).then(
+      ()=>announce('已存到房间底栏的「作品」 · '+result.duration.toFixed(1)+' 秒'),
+      ()=>announce('本机保存失败，请用 DJ 台下载键保存 WAV。')
+    )
+  }
   function finish(){
     if(!mixer.take)return
     const result=mixer.finishTake()
     mixer.stop();stats.hasTake=!!result
     if(result){
       take=result
+      archiveTake(result,'DJ 现场')
       tip('已录 '+result.duration.toFixed(1)+' 秒，可回放或下载 WAV。')
     }else tip('没有录到声音，先播放唱片并打开对应通道。')
   }
@@ -486,7 +499,7 @@
     const box=block(overlay,'djBox')
     const top=block(box,'boxHead')
     block(top,'',title,'b')
-    button(top,'dismissDJ','',dismiss,'','x','关闭').focus({preventScroll:true})
+    button(top,'dismissDJ','',()=>$('resumeDJ')?close():dismiss(),'','x','关闭').focus({preventScroll:true})
     return box
   }
   function dismiss(){
@@ -704,14 +717,19 @@
         sync()
       }else{
         const target=progress.index
-        go(0,true)
+        if(target===0)go(0,true)
+        else{
+          current=steps[0]
+          sync()
+          guide()
+        }
         if(target>0){
           const box=popup(mixing?'继续混音精练':'继续 DJ 跟练')
           block(box,'djSmall',progress.done.length+' / '+steps.length+' 已完成 · 第 '+(steps[target].group.index+1)+' 章')
           button(box,'resumeDJ','继续 · '+steps[target].title,()=>{dismiss();go(target,true)},'djResume','play')
           button(box,'beginDJ','从第一步重练',()=>{dismiss();go(0,true)},'','rotate-ccw')
           button(box,'mixNow','自由打碟',()=>{dismiss();mode(true)},'','disc-3')
-          progress.index=target;save()
+
         }
       }
       frameId=requestAnimationFrame(paint)
@@ -727,7 +745,8 @@
   }
   root.addEventListener('cancel',e=>{
     e.preventDefault()
-    if(overlay?.isConnected&&!overlay.hidden)dismiss()
+    if($('resumeDJ'))close()
+    else if(overlay?.isConnected&&!overlay.hidden)dismiss()
     else close()
   })
   root.addEventListener('pointerdown',wake,true)

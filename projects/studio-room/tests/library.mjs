@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright-core')
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
+const page=await browser.newPage({viewport:{width:1440,height:900}})
+page.setDefaultTimeout(15000)
+const errors=[]
+page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+const click=id=>page.click('#'+id)
+const button=label=>page.locator('#shelf').getByRole('button',{name:label,exact:true}).click()
+const dismiss=()=>page.click('#dialog .panelhead button')
+const snap=async label=>{await page.mouse.move(0,0);await page.screenshot({path:'/tmp/shelf-'+label+'.png'})}
+try{
+  await page.route('https://studio.test/**',route=>{
+    const name=new URL(route.request().url()).pathname.slice(1)||'index.html'
+    if(!/^[a-z]+\.(css|png|js|html)$/.test(name))return route.abort()
+    return route.fulfill({body:readFileSync(new URL('../public/'+name,import.meta.url)),contentType:{css:'text/css',png:'image/png',js:'text/javascript',html:'text/html;charset=UTF-8'}[name.split('.').at(-1)]})
+  })
+  await page.goto('https://studio.test/')
+  await click('myWorks')
+  await page.fill('#shelf input','晚风 · 第一版')
+  await click('storeProject')
+  await page.waitForSelector('.workSong')
+  await dismiss()
+  await click('openDJ')
+  await click('freeDJ')
+  await click('record')
+  await click('play0')
+  await page.waitForTimeout(1800)
+  await click('record')
+  await page.waitForFunction(()=>$('djNotice').textContent.includes('已存到'))
+  await click('djClose')
+  await page.reload()
+  await click('myWorks')
+  await page.waitForSelector('.workSet')
+  assert.equal(await page.locator('.workItem').count(),2)
+  await snap('desktop')
+  await button('回听')
+  await page.waitForFunction(()=>document.querySelector('.workPlayer').currentTime>.1)
+  const event=page.waitForEvent('download')
+  await button('WAV')
+  const file=await event
+  assert.equal(readFileSync(await file.path()).toString('ascii',0,4),'RIFF')
+  for(const width of [390,320,768]){
+    await page.setViewportSize({width,height:844})
+    await snap('phone'+width)
+    const dims=await page.evaluate(()=>['dock','dialog','shelf'].map(id=>[$(id).scrollWidth,$(id).clientWidth]))
+    console.log(width,dims)
+    assert.ok(dims.every(([w,v])=>w<=v+1))
+  }
+  await button('上 A 盘')
+  await page.waitForFunction(()=>$('trackName0')?.textContent==='晚风 · 第一版')
+  await click('djClose')
+  await click('myWorks')
+  await button('打开')
+  await button('确定')
+  await page.waitForFunction(()=>p.name==='晚风 · 第一版')
+  await click('closeTray')
+  await click('myWorks')
+  await page.locator('.workItem').filter({has:page.locator('.workSet')}).getByText('删除').click()
+  await button('确定')
+  await page.waitForSelector('.workSet',{state:'detached'})
+  await page.locator('.courseLinks button').last().click()
+  await page.waitForSelector('#mixDJ[aria-pressed=true]')
+  assert.deepEqual(errors,[])
+  console.log('Library verified')
+}catch(error){await snap('error');throw error}
+finally{await browser.close()}
