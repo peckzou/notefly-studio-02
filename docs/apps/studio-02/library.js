@@ -315,13 +315,13 @@ const studioLibrary=(()=>{
     refreshList().catch(()=>{status.textContent='浏览器存储不可用，请从编曲台下载工程。'})
   }
   bind('myWorks',open)
-  async function rememberTempo(id,bpm){
+  async function rememberGrid(id,changes){
     let found=false
     await transact('readwrite',entries=>{
       const get=entries.get(id)
       get.onsuccess=()=>{
         if(get.result){
-          entries.put({...get.result,bpm})
+          entries.put({...get.result,...changes})
           found=true
         }
       }
@@ -329,5 +329,5 @@ const studioLibrary=(()=>{
     })
     if(!found)throw Error()
   }
-  return {saveRecording,listWorks,readWork,rememberTempo}
+  return {saveRecording,listWorks,readWork,rememberGrid}
 })()

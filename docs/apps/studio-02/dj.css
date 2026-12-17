@@ -436,3 +436,11 @@
 #dj .tempoTools{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:7px}
 #dj .tempoTools input{min-width:0;width:100%;font-size:18px;text-align:center}
 #dj .tempoTools button{justify-content:center}
+#dj .gridEditor{grid-template-columns:minmax(0,1fr)}
+#dj .gridRow,#dj .gridRead{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#dj .gridRow button{justify-content:center;flex:1;padding:5px;font-size:13px}
+#dj .gridRead{font-size:13px;color:#acbfc7}
+#dj .gridRead b{color:#ffcf83;font:16px var(--mono)}
+#dj .gridRead button{min-height:36px;padding:6px 12px}
+#dj #gridWave{width:100%;height:115px;cursor:grab;touch-action:none;border-radius:8px}
+#dj #gridWave:active{cursor:grabbing}

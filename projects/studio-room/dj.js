@@ -559,7 +559,10 @@
               if(!box.isConnected||!panel.open)return
               const track=DjAudio.track(buffer,speed,item.name,'我的作品',song?2:3)
               if(!track.peaks.some(x=>x>.0001)){note.textContent='这份作品没有声音，请检查混音。';return}
-              if(!song&&!Number.isInteger(item.score))track.workId=item.id
+              if(!song&&!Number.isInteger(item.score)){
+                track.workId=item.id
+                if(item.offset>=0&&item.offset<buffer.duration)track.offset=item.offset
+              }
               put(track)
             }catch{note.textContent='无法载入，请重新打开曲库或选择其他作品。'}
             finally{busy=false;pick.disabled=false;if(!panel.open)note.textContent=hint}
@@ -606,7 +609,7 @@
       freeTracks[i]={...d.track}
       dismiss();sync()
       tip('已更新 '+labels[i]+' 盘拍网格 · '+bpm+' BPM')
-      if(track.workId)studioLibrary.rememberTempo(track.workId,bpm).catch(()=>{
+      if(track.workId)studioLibrary.rememberGrid(track.workId,{bpm}).catch(()=>{
         if(root.open&&decks()[i]===d)tip('本次校准已应用，未能保存到作品。')
       })
     },'djResume')
@@ -657,10 +660,115 @@
     }
     pad.focus()
   }
+  function commitGrid(i,offset){
+    const d=decks()[i]
+    d.cue=d.track.offset=offset
+    freeTracks[i]={...d.track}
+    dismiss();sync();tip('已更新 '+labels[i]+' 盘第一拍和 CUE。')
+    if(d.track.workId)studioLibrary.rememberGrid(d.track.workId,{offset}).catch(()=>{
+      if(root.open&&mixer?.decks[i]===d)tip('本次已应用，未能保存到录音。')
+    })
+  }
+  function gridEditor(i){
+    const d=decks()[i],{buffer,offset}=d.track
+    const box=popup(labels[i]+' 盘 · 对齐第一拍')
+    box.classList.add('gridEditor')
+    const position=d.position(),beat=d.beat
+    const max=Math.floor((buffer.length-1)*1000/buffer.sampleRate)
+    let ms=Math.min(max,Math.round(offset*1000)),span=beat*4,drag
+    const top=block(box,'gridRead')
+    block(top,'',d.track.base+' BPM')
+    const read=block(top,'','','b','gridTime')
+    const zoom=button(top,'gridZoom','放大',()=>{
+      span=span===beat*4 ? .25 : beat*4
+      zoom.textContent=span===.25?'缩小':'放大'
+      draw()
+    })
+    const wave=block(box,'','','canvas','gridWave')
+    wave.width=840;wave.height=210
+    wave.setAttribute('aria-label','拖动波形定位第一拍，左右键微调 5 毫秒')
+    wave.setAttribute('role','slider');wave.tabIndex=0
+    wave.setAttribute('aria-valuemin','0');wave.setAttribute('aria-valuemax',max)
+    const c=wave.getContext('2d')
+    const channels=Array.from({length:buffer.numberOfChannels},(_,n)=>buffer.getChannelData(n))
+    function draw(){
+      const scale=span/wave.width,start=ms/1000-span/2
+      read.textContent=(ms/1000).toFixed(3)+' 秒'
+      wave.setAttribute('aria-valuenow',ms)
+      wave.setAttribute('aria-valuetext',read.textContent)
+      c.fillStyle='#131b20';c.fillRect(0,0,840,210)
+      for(let x=0;x<840;x+=3){
+        const from=Math.max(0,Math.floor((start+x*scale)*buffer.sampleRate))
+        const to=Math.min(buffer.length,Math.ceil((start+(x+3)*scale)*buffer.sampleRate))
+        if(from>=to)continue
+        let peak=0
+        for(const data of channels)for(let j=from;j<to;j++)peak=Math.max(peak,Math.abs(data[j]))
+        const h=Math.min(85,peak*110)+1
+        c.fillStyle=x<420?'#63838c':'#79dfcd'
+        c.fillRect(x,105-h,2,h*2)
+      }
+      c.fillStyle='#ffffff50'
+      for(const n of [-1,1])c.fillRect(420+n*beat/scale,0,2,210)
+      c.fillStyle='#ffcf83';c.fillRect(418,0,4,210)
+      c.beginPath();c.moveTo(403,0);c.lineTo(437,0);c.lineTo(420,22);c.fill()
+    }
+    function move(next){
+      endPreview?.()
+      ms=Math.max(0,Math.min(max,Math.round(next)))
+      draw()
+    }
+    wave.onpointerdown=e=>{
+      wave.setPointerCapture(e.pointerId)
+      drag={x:e.clientX,ms,id:e.pointerId}
+    }
+    wave.onpointermove=e=>{
+      if(drag?.id===e.pointerId)move(drag.ms+(drag.x-e.clientX)*span*1000/wave.clientWidth)
+    }
+    wave.onlostpointercapture=()=>{drag=null}
+    wave.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+      e.preventDefault();move(ms+(e.key==='ArrowLeft'?-5:5))
+    }
+    const controls=block(box,'gridRow')
+    button(controls,'gridMinus','−5 ms',()=>move(ms-5))
+    button(controls,'gridHere','播放位置',()=>move(position*1000))
+    button(controls,'gridPlus','+5 ms',()=>move(ms+5))
+    const hint=block(box,'djSmall','拖动波形，把底鼓起点对准金线。听咔嗒声和鼓声是否重合。')
+    const actions=block(box,'gridRow')
+    const play=button(actions,'gridListen','听节拍',()=>{
+      if(endPreview){endPreview();return}
+      stopReplay()
+      const ctx=mixer.ctx,before=mixer.pfl,at=ctx.currentTime+.045
+      const bus=ctx.createGain(),src=ctx.createBufferSource()
+      const lead=Math.min(.15,ms/1000),start=ms/1000-lead
+      const duration=Math.min(buffer.duration-start,lead+4*beat)
+      bus.gain.value=.7;bus.connect(ctx.destination)
+      src.buffer=buffer;src.connect(bus)
+      mixer.headphones(2)
+      src.start(at,start,duration)
+      for(let n=0;n<4&&lead+n*beat<duration;n++){
+        const t=at+lead+n*beat,tick=ctx.createOscillator(),gain=ctx.createGain()
+        tick.frequency.value=n?980:1540
+        gain.gain.setValueAtTime(.36,t);gain.gain.exponentialRampToValueAtTime(.001,t+.055)
+        tick.connect(gain).connect(bus);tick.start(t);tick.stop(t+.06)
+      }
+      play.textContent='停止预听'
+      endPreview=()=>{
+        src.onended=null;src.stop();bus.disconnect()
+        mixer.headphones(before);play.textContent='听节拍';endPreview=null
+      }
+      src.onended=endPreview
+    })
+    button(actions,'gridReset','还原',()=>move(offset*1000))
+    button(box,'gridSave','设为第一拍和 CUE',()=>commitGrid(i,ms/1000),'djResume')
+    if(d.track.workId)hint.textContent+=' 保存后这份录音会记住位置。'
+    draw()
+  }
   function library(i){
     const d=decks()[i]
     const box=popup('装入 '+labels[i]+' 盘')
     if(d.track.kind===3)button(box,'measureTempo','跟拍测速 · '+d.track.base+' BPM',()=>calibrate(i),'djResume','metronome')
+    if(d.track.kind===3)button(box,'gridEdit','波形校拍 · 对齐第一拍',()=>gridEditor(i),'','metronome')
     const grid=block(box,'djLib')
     const token=session
     function put(track,tempo){
@@ -707,10 +815,7 @@
       finally{choose.disabled=false}
     }
     if(d.track.kind===3){
-      button(box,'setGrid','将当前位置定为第一拍',()=>{
-        d.cue=d.track.offset=d.position();freeTracks[i]={...d.track}
-        dismiss();sync();tip('已更新拍网格。')
-      },'','metronome')
+      button(box,'setGrid','将当前位置定为第一拍',()=>commitGrid(i,d.position()),'','metronome')
     }
     block(box,'djSmall','换曲后进入自由打碟。原速未知可先装盘，再点文件夹跟拍测速，可转动唱盘后再打开这里设置第一拍。')
   }
