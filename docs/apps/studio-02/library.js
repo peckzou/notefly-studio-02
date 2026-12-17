@@ -104,13 +104,57 @@ const studioLibrary=(()=>{
     store.id='storeProject'
     const status=element(shelf,'div','shelfStatus','工程副本和 DJ 录音保存在此浏览器。')
     status.setAttribute('role','status')
+    const tools=element(shelf,'div','workTools')
+    const filters=element(tools,'div','workFilters')
+    const search=element(tools,'input','')
+    search.type='search'
+    search.placeholder='搜索作品名'
+    search.setAttribute('aria-label',search.placeholder)
     const list=element(shelf,'div','workList')
+    const empty=element(shelf,'p','shelfEmpty')
+    empty.hidden=true
+    empty.setAttribute('role','status')
+    let kind='all'
+    const tabs=[['all','全部'],['project','工程'],['audio','录音']].map(([key,label])=>{
+      const button=desk.button(filters,label,()=>{
+        kind=key
+        filter()
+      })
+      return {key,label,button}
+    })
+    function filter(){
+      const query=search.value.trim().toLowerCase()
+      const rows=Array.from(list.children)
+      tools.hidden=!rows.length
+      let matches=0
+      const counts={all:0,project:0,audio:0}
+      for(const row of rows){
+        const found=row.querySelector('b').textContent.toLowerCase().includes(query)
+        if(found){counts.all++;counts[row.dataset.kind]++}
+        row.hidden=!found||(kind!=='all'&&kind!==row.dataset.kind)
+        if(!row.hidden)matches++
+        else{
+          row.querySelector('.workConfirm')?.remove()
+          if(player&&row.contains(player))stop()
+        }
+      }
+      for(const {key,label,button} of tabs){
+        button.setAttribute('aria-pressed',String(kind===key))
+        button.textContent=label+' '+counts[key]
+      }
+      empty.hidden=matches>0
+      empty.textContent=!rows.length?'保存当前工程，或在 DJ 台完成一次录音。':
+        query?'没有找到匹配的作品，试试其他名称或分类。':
+        kind==='audio'?'在 DJ 台完成一次录音，就能在这里回听。':'点「存一份工程」保留当前版本。'
+    }
+    search.oninput=filter
     const date=new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
     function ask(row,label,fn){
       const previous=list.querySelector('.workConfirm')
       previous?.remove()
       const confirm=element(row,'div','workConfirm')
-      element(confirm,'span','',label)
+      if(typeof label==='string')element(confirm,'span','',label)
+      else confirm.append(label)
       desk.button(confirm,'取消',()=>confirm.remove())
       desk.button(confirm,'确定',async event=>{
         event.currentTarget.disabled=true
@@ -121,6 +165,7 @@ const studioLibrary=(()=>{
     function render(entry){
       const song=entry.kind==='project'
       const row=element(list,'div','workItem')
+      row.dataset.kind=entry.kind
       const art=element(row,'i',song?'workSong':'workSet')
       art.innerHTML=svg(song?'piano':'disc-3')
       const details=element(row,'div','workDetails')
@@ -137,7 +182,7 @@ const studioLibrary=(()=>{
           try{
             const data=await fetchData()
             if(!data)throw Error()
-            if(dialog.open&&row.isConnected)await fn(data)
+            if(dialog.open&&row.isConnected&&!row.hidden)await fn(data)
           }catch{status.textContent='无法读取此作品，请重新打开作品列表。'}
           finally{button.disabled=false}
         })
@@ -170,6 +215,29 @@ const studioLibrary=(()=>{
         if(song)download(new Blob([JSON.stringify(data)],{type:'application/json'}),'.studio.json',data.name)
         else download(data,'.wav',entry.name+'-'+entry.created)
       })
+      if(!song)desk.button(buttons,'改名',()=>{
+        const input=document.createElement('input')
+        input.value=entry.name
+        input.setAttribute('aria-label','录音名称')
+        input.maxLength=64
+        ask(row,input,async()=>{
+          const name=input.value.trim()
+          if(!name||name===entry.name)return
+          await transact('readwrite',entries=>{
+            const request=entries.get(entry.id)
+            request.onsuccess=()=>{
+              if(request.result)entries.put({...request.result,name})
+            }
+            return request
+          })
+          entry.name=name
+          details.querySelector('b').textContent=name
+          search.value=''
+          filter()
+        })
+        input.focus()
+        input.select()
+      })
       desk.button(buttons,'删除',()=>ask(row,'删除这份本机作品？',async()=>{
         await transact('readwrite',(entries,media)=>{
           entries.delete(entry.id)
@@ -185,7 +253,7 @@ const studioLibrary=(()=>{
       stop()
       list.replaceChildren()
       items.sort((a,b)=>b.created-a.created).forEach(render)
-      if(!items.length)element(list,'p','shelfEmpty','保存当前工程，或在 DJ 台完成一次录音。')
+      filter()
     }
     form.onsubmit=async e=>{
       e.preventDefault()
@@ -195,6 +263,8 @@ const studioLibrary=(()=>{
       try{
         const snapshot=readProject({...p,name})
         await save({kind:'project',name,bpm:snapshot.bpm,bars:snapshot.order.length},snapshot)
+        kind='all'
+        search.value=''
         await refreshList()
         status.textContent='已保存「'+name+'」 · 当前草稿可继续编辑。'
       }catch{status.textContent='保存失败，请检查可用空间或下载工程。'}

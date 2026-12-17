@@ -781,3 +781,16 @@ dialog footer button:not(.primary){background:#343943}
  #lounge #dock .room-actions button,#lounge #dock #roomMute{padding-inline:4px}
  #lounge #dock #myWorks svg{display:none}
 }
+#shelf [hidden]{display:none}
+#shelf .workTools:not([hidden]),#shelf .workFilters{display:flex;align-items:center;gap:4px}
+#shelf .workTools{margin-bottom:10px;flex-wrap:wrap}
+#shelf .workFilters button{font-size:12px;color:#dbcdbb;background:transparent;padding:6px 10px;border-radius:16px;white-space:nowrap}
+#shelf .workFilters button[aria-pressed=true]{color:#94f4dd;background:#274139}
+#shelf .workTools input,#shelf .workConfirm input{min-width:0;background:#171512;border:1px solid #554839;border-radius:9px;height:36px;font-size:16px;padding:0 10px;flex:1}
+#shelf .workTools input{margin-left:auto;flex:0 1 225px}
+@media(max-width:530px){
+ #shelf .workTools input{flex-basis:100%}
+ #shelf .workFilters{width:100%}
+ #shelf .workFilters button{flex:1;padding:5px}
+ #shelf .workActions button{min-height:38px}
+}
